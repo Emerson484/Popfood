@@ -1,3 +1,4 @@
+//os 5 DAOs devem implementar essa interfaca
 // T é a entidade
 // K é  a chave primaria generica 
 public interface GenericDAO<T, K> {
