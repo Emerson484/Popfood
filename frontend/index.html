@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PopFood — Entrar</title>
+  <meta name="description" content="PopFood: compre direto dos feirantes da sua região.">
+  <link rel="icon" href="assets/img/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/auth.css">
+</head>
+<body data-root="./">
+  <div class="auth">
+    <!-- ================= Painel da marca ================= -->
+    <aside class="auth-hero">
+      <a class="brand" href="index.html">
+        <img src="assets/img/logo.svg" alt="">
+        <span><b class="wordmark">PopFood</b><small>Do produtor para a sua mesa</small></span>
+      </a>
+
+      <div>
+        <h1>A feira do seu bairro, <em>fresquinha</em> e a um clique de distância.</h1>
+        <p class="lead">Frutas, verduras, laticínios e produtos artesanais direto de quem produz. Para quem compra e para quem vende.</p>
+      </div>
+
+      <div aria-hidden="true"></div>
+    </aside>
+
+    <!-- ================= Formulários ================= -->
+    <main class="auth-main">
+      <div class="auth-center">
+        <div class="auth-box">
+          <a class="brand mobile-brand" href="index.html">
+            <img src="assets/img/logo.svg" alt="">
+            <span><b class="wordmark">PopFood</b><small>Do produtor para a sua mesa</small></span>
+          </a>
+
+          <!-- 1. Escolha do perfil -->
+          <section class="auth-view" data-view="inicio">
+            <h2>Que bom te ver por aqui 👋</h2>
+            <p class="sub">Você veio comprar ou vender hoje?</p>
+            <div class="role-cards">
+              <button class="role-card comprador" data-goto="comprador">
+                <div class="role-ic">🛒</div>
+                <div><h3>Quero comprar</h3><p>Escolha produtos fresquinhos e peça direto de quem produz</p></div>
+                <span class="go"><i data-icon="arrow-right"></i></span>
+              </button>
+              <button class="role-card feirante" data-goto="feirante">
+                <div class="role-ic">🧑‍🌾</div>
+                <div><h3>Quero vender</h3><p>Cuide da sua banca, dos seus produtos e dos seus pedidos</p></div>
+                <span class="go"><i data-icon="arrow-right"></i></span>
+              </button>
+            </div>
+            <div class="or">Primeira vez por aqui?</div>
+            <button class="btn btn-secondary btn-lg btn-block" data-goto="cadastro"><i data-icon="user-plus"></i> Criar conta</button>
+          </section>
+
+          <!-- 2. Login -->
+          <section class="auth-view" data-view="login">
+            <a class="back-link" href="#inicio"><i data-icon="arrow-left"></i> Voltar</a>
+            <div class="role-pill" id="login-pill"></div>
+            <h2 id="login-title">Entrar</h2>
+            <p class="sub" id="login-sub">Acesse sua conta para continuar.</p>
+
+            <div class="form-alert" id="login-alert"><i data-icon="alert"></i><span></span></div>
+            <form id="login-form" novalidate>
+              <div class="field">
+                <label class="label" for="login-email">E-mail</label>
+                <div class="input-group"><i data-icon="mail"></i><input class="input" id="login-email" name="email" type="email" placeholder="seuemail@exemplo.com" autocomplete="username" required></div>
+              </div>
+              <div class="field">
+                <div class="label-row">
+                  <label class="label" for="login-senha">Senha</label>
+                  <a class="link small" id="forgot-link">Esqueci minha senha</a>
+                </div>
+                <div class="input-group"><i data-icon="lock"></i>
+                  <input class="input" id="login-senha" name="senha" type="password" placeholder="Sua senha" autocomplete="current-password" required>
+                  <button type="button" class="btn btn-ghost btn-icon btn-sm input-suffix" data-toggle-pass aria-label="Mostrar senha"><i data-icon="eye"></i></button>
+                </div>
+              </div>
+              <button class="btn btn-primary btn-lg btn-block mt-24" type="submit"><i data-icon="login"></i> Entrar</button>
+            </form>
+
+            <p class="auth-switch">Não tem conta? <a id="login-to-signup">Cadastre-se</a></p>
+          </section>
+
+          <!-- 2b. Esqueci minha senha (envio simulado) -->
+          <section class="auth-view" data-view="recuperar">
+            <a class="back-link" id="recover-back" href="#comprador"><i data-icon="arrow-left"></i> Voltar para o login</a>
+
+            <div id="recover-step-form">
+              <div class="recover-icon"><i data-icon="lock"></i></div>
+              <h2>Esqueceu a senha?</h2>
+              <p class="sub">Acontece com todo mundo! Digite o e-mail da sua conta e a gente te manda um link para criar uma senha nova.</p>
+
+              <div class="form-alert" id="recover-alert"><i data-icon="alert"></i><span></span></div>
+              <form id="recover-form" novalidate>
+                <div class="field">
+                  <label class="label" for="recover-email">E-mail</label>
+                  <div class="input-group"><i data-icon="mail"></i><input class="input" id="recover-email" name="email" type="email" placeholder="seuemail@exemplo.com" autocomplete="email" required></div>
+                </div>
+                <button class="btn btn-primary btn-lg btn-block mt-24" type="submit" id="recover-submit"><i data-icon="mail"></i> Enviar link</button>
+              </form>
+            </div>
+
+            <div id="recover-step-done" class="hidden">
+              <div class="recover-icon done"><i data-icon="mail"></i></div>
+              <h2>Confira seu e-mail 📬</h2>
+              <p class="sub">Se existir uma conta com <strong id="recover-sent-to"></strong>, você vai receber um link em alguns minutos. Dá uma olhadinha na caixa de spam também.</p>
+              <a class="btn btn-primary btn-lg btn-block" id="recover-done-back" href="#comprador"><i data-icon="login"></i> Voltar para o login</a>
+              <p class="auth-switch">Não chegou nada? <a id="recover-again">Tentar de novo</a></p>
+            </div>
+          </section>
+
+          <!-- 3. Cadastro -->
+          <section class="auth-view" data-view="cadastro">
+            <a class="back-link" href="#inicio"><i data-icon="arrow-left"></i> Voltar</a>
+            <h2>Criar conta</h2>
+            <p class="sub">É rapidinho, menos de um minuto. Primeiro, conta pra gente:</p>
+
+            <div class="segmented" role="tablist">
+              <button type="button" data-tipo="comprador" class="active"><i data-icon="cart"></i> Comprador</button>
+              <button type="button" data-tipo="feirante"><i data-icon="store"></i> Feirante</button>
+            </div>
+
+            <div class="form-alert" id="signup-alert"><i data-icon="alert"></i><span></span></div>
+            <form id="signup-form" novalidate>
+              <div class="field">
+                <label class="label" for="cad-nome">Nome completo <span class="req">*</span></label>
+                <input class="input" id="cad-nome" name="nome" maxlength="100" placeholder="Ex.: Maria da Silva" autocomplete="name">
+                <div class="field-error"></div>
+              </div>
+              <div class="field-row">
+                <div class="field">
+                  <label class="label" for="cad-cpf">CPF <span class="req">*</span></label>
+                  <input class="input" id="cad-cpf" name="cpf" data-mask="cpf" inputmode="numeric" placeholder="000.000.000-00">
+                  <div class="field-error"></div>
+                </div>
+                <div class="field">
+                  <label class="label" for="cad-telefone">Telefone</label>
+                  <input class="input" id="cad-telefone" name="telefone" data-mask="phone" inputmode="tel" placeholder="(00) 00000-0000" autocomplete="tel">
+                  <div class="field-error"></div>
+                </div>
+              </div>
+              <div class="field">
+                <label class="label" for="cad-email">E-mail <span class="req">*</span></label>
+                <input class="input" id="cad-email" name="email" type="email" maxlength="100" placeholder="seuemail@exemplo.com" autocomplete="email">
+                <div class="field-error"></div>
+              </div>
+              <div class="field-row">
+                <div class="field">
+                  <label class="label" for="cad-senha">Senha <span class="req">*</span></label>
+                  <input class="input" id="cad-senha" name="senha" type="password" placeholder="Mín. 4 caracteres" autocomplete="new-password">
+                  <div class="field-error"></div>
+                </div>
+                <div class="field">
+                  <label class="label" for="cad-confirmar">Confirmar senha <span class="req">*</span></label>
+                  <input class="input" id="cad-confirmar" name="confirmar" type="password" placeholder="Repita a senha" autocomplete="new-password">
+                  <div class="field-error"></div>
+                </div>
+              </div>
+              <button class="btn btn-primary btn-lg btn-block mt-24" type="submit" id="signup-submit"><i data-icon="user-plus"></i> Criar conta de comprador</button>
+            </form>
+            <p class="auth-switch">Já tem conta? <a id="signup-to-login">Entrar</a></p>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Núcleo -->
+  <script src="assets/js/core/config.js"></script>
+  <script src="assets/js/core/utils.js"></script>
+  <script src="assets/js/core/icons.js"></script>
+  <script src="assets/js/core/visuals.js"></script>
+  <script src="assets/js/core/ui.js"></script>
+  <!-- Dados mockados -->
+  <script src="assets/js/data/seed.js"></script>
+  <script src="assets/js/data/db.js"></script>
+  <!-- Services -->
+  <script src="assets/js/services/api.js"></script>
+  <script src="assets/js/services/usuario.service.js"></script>
+  <script src="assets/js/services/auth.service.js"></script>
+  <!-- Tela -->
+  <script src="assets/js/pages/auth.js"></script>
+</body>
+</html>
