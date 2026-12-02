@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PopFood — Loja</title>
+  <link rel="icon" href="../../assets/img/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../assets/css/base.css">
+  <link rel="stylesheet" href="../../assets/css/comprador.css">
+</head>
+<body data-root="../../">
+  <main class="shop-main">
+    <div class="container">
+
+      <!-- Destaque -->
+      <section class="shop-hero fade-up">
+        <div>
+          <span class="hero-tag"><i data-icon="leaf"></i> Feira aberta hoje</span>
+          <h1 id="hero-title">Produtos fresquinhos, direto do feirante</h1>
+          <p>Escolha frutas, verduras, laticínios e delícias artesanais. Monte seu carrinho e acompanhe o pedido até a retirada.</p>
+          <div class="hero-actions">
+            <a class="btn btn-accent btn-lg" href="#catalogo"><i data-icon="bag"></i> Ver produtos</a>
+            <a class="btn btn-secondary btn-lg" href="pedidos.html"><i data-icon="clipboard"></i> Meus pedidos</a>
+          </div>
+          <div class="hero-stats" id="hero-stats"></div>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="bubble b1">🥬</div>
+          <div class="bubble b2">🍅</div>
+          <div class="bubble b3">🍓</div>
+          <div class="bubble b4">🧀</div>
+        </div>
+      </section>
+
+      <!-- Feirantes -->
+      <section class="section" id="feirantes-section">
+        <div class="section-head">
+          <div>
+            <h2>Feirantes da feira</h2>
+            <p>Escolha uma banca para ver só os produtos dela</p>
+          </div>
+        </div>
+        <div class="feirantes-row" id="feirantes-row"></div>
+      </section>
+
+      <!-- Catálogo -->
+      <section class="section" id="catalogo">
+        <div class="section-head">
+          <div>
+            <h2>Catálogo de produtos</h2>
+            <p>Pesquise, filtre por feirante e ordene como preferir</p>
+          </div>
+        </div>
+
+        <div class="catalog-toolbar">
+          <div class="input-group">
+            <i data-icon="search"></i>
+            <input class="input" id="catalog-search" type="search" placeholder="Pesquisar produto ou feirante..." autocomplete="off" aria-label="Pesquisar produtos">
+          </div>
+          <select class="select" id="filter-feirante" aria-label="Filtrar por feirante">
+            <option value="">Todos os feirantes</option>
+          </select>
+          <select class="select" id="sort" aria-label="Ordenar">
+            <option value="relevancia">Mais vendidos</option>
+            <option value="menor">Menor preço</option>
+            <option value="maior">Maior preço</option>
+            <option value="az">Nome (A–Z)</option>
+            <option value="recentes">Mais recentes</option>
+          </select>
+        </div>
+
+        <div class="results-info" id="results-info"></div>
+        <div class="product-grid" id="product-grid"></div>
+      </section>
+    </div>
+  </main>
+
+  <script src="../../assets/js/core/config.js"></script>
+  <script src="../../assets/js/core/utils.js"></script>
+  <script src="../../assets/js/core/icons.js"></script>
+  <script src="../../assets/js/core/visuals.js"></script>
+  <script src="../../assets/js/core/ui.js"></script>
+  <script src="../../assets/js/data/seed.js"></script>
+  <script src="../../assets/js/data/db.js"></script>
+  <script src="../../assets/js/services/api.js"></script>
+  <script src="../../assets/js/services/usuario.service.js"></script>
+  <script src="../../assets/js/services/auth.service.js"></script>
+  <script src="../../assets/js/services/produto.service.js"></script>
+  <script src="../../assets/js/services/pedido.service.js"></script>
+  <script src="../../assets/js/services/carrinho.service.js"></script>
+  <script src="../../assets/js/layout/comprador-layout.js"></script>
+  <script src="../../assets/js/pages/comprador/loja.js"></script>
+</body>
+</html>

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PopFood — Meu perfil</title>
+  <link rel="icon" href="../../assets/img/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../assets/css/base.css">
+  <link rel="stylesheet" href="../../assets/css/comprador.css">
+</head>
+<body data-root="../../">
+  <main class="shop-main">
+    <div class="container">
+      <div class="page-head">
+        <div>
+          <nav class="breadcrumb"><a href="loja.html">Início</a><i data-icon="chevron-right"></i><span>Meu perfil</span></nav>
+          <h1>Meu perfil</h1>
+          <p>Seus dados e um resuminho das suas compras por aqui.</p>
+        </div>
+      </div>
+
+      <div class="profile-grid">
+        <aside>
+          <div class="card profile-card fade-up" id="profile-card"></div>
+          <div class="card card-pad mt-16">
+            <h3 class="card-title" style="margin-bottom:12px">Conta</h3>
+            <button class="btn btn-secondary btn-block" data-logout><i data-icon="logout"></i> Sair da conta</button>
+          </div>
+        </aside>
+
+        <section class="card fade-up">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Dados pessoais</h2>
+              <p class="small muted">Mantenha seus dados em dia para os feirantes falarem com você. O CPF não pode ser alterado.</p>
+            </div>
+          </div>
+          <form class="card-body" id="profile-form" novalidate>
+            <div class="field">
+              <label class="label" for="nome">Nome completo <span class="req">*</span></label>
+              <input class="input" id="nome" name="nome" maxlength="100" autocomplete="name">
+              <div class="field-error"></div>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label class="label" for="cpf">CPF</label>
+                <input class="input" id="cpf" name="cpf" readonly>
+              </div>
+              <div class="field">
+                <label class="label" for="telefone">Telefone</label>
+                <input class="input" id="telefone" name="telefone" data-mask="phone" inputmode="tel" autocomplete="tel">
+                <div class="field-error"></div>
+              </div>
+            </div>
+            <div class="field">
+              <label class="label" for="email">E-mail <span class="req">*</span></label>
+              <input class="input" id="email" name="email" type="email" maxlength="100" autocomplete="email">
+              <div class="field-error"></div>
+            </div>
+            <div class="form-actions">
+              <button type="button" class="btn btn-secondary" id="discard">Descartar alterações</button>
+              <button type="submit" class="btn btn-primary"><i data-icon="save"></i> Salvar alterações</button>
+            </div>
+          </form>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script src="../../assets/js/core/config.js"></script>
+  <script src="../../assets/js/core/utils.js"></script>
+  <script src="../../assets/js/core/icons.js"></script>
+  <script src="../../assets/js/core/visuals.js"></script>
+  <script src="../../assets/js/core/ui.js"></script>
+  <script src="../../assets/js/data/seed.js"></script>
+  <script src="../../assets/js/data/db.js"></script>
+  <script src="../../assets/js/services/api.js"></script>
+  <script src="../../assets/js/services/usuario.service.js"></script>
+  <script src="../../assets/js/services/auth.service.js"></script>
+  <script src="../../assets/js/services/produto.service.js"></script>
+  <script src="../../assets/js/services/pedido.service.js"></script>
+  <script src="../../assets/js/services/carrinho.service.js"></script>
+  <script src="../../assets/js/layout/comprador-layout.js"></script>
+  <script src="../../assets/js/pages/shared/perfil-form.js"></script>
+  <script src="../../assets/js/pages/comprador/perfil.js"></script>
+</body>
+</html>
