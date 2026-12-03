@@ -1,43 +1,52 @@
 package com.popFood.controller;
 
+import com.popFood.dao.DAOException;
 import com.popFood.model.Feirante;
 import com.popFood.service.FeiranteService;
-import java.util.List;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
 
+@RestController
+@RequestMapping("/api/feirantes")
 public class FeiranteController {
+    private final FeiranteService feiranteService;
 
-    private FeiranteService feiranteService;
+    public FeiranteController() { this(new FeiranteService()); }
+    public FeiranteController(FeiranteService feiranteService) { this.feiranteService = feiranteService; }
 
-    public FeiranteController() {
-        this.feiranteService = new FeiranteService();
+    @PostMapping
+    public ResponseEntity<?> salvar(@RequestBody Feirante entidade) throws DAOException {
+        if (!feiranteService.inserir(entidade))
+            return UsuarioApiErros.erro(HttpStatus.INTERNAL_SERVER_ERROR, "Cadastro não realizado.");
+        return ResponseEntity.status(HttpStatus.CREATED).body(entidade);
     }
 
-    public FeiranteController(FeiranteService feiranteService) {
-        this.feiranteService = feiranteService;
+    @GetMapping
+    public ResponseEntity<?> listarTodos(@RequestParam(value = "email", required = false) String email) throws DAOException {
+        if (email != null) {
+            Feirante entidade = feiranteService.buscarPorEmail(email);
+            return entidade == null ? UsuarioApiErros.erro(HttpStatus.NOT_FOUND, "Cadastro não encontrado.") : ResponseEntity.ok(entidade);
+        }
+        return ResponseEntity.ok(feiranteService.listarTodos());
     }
 
-    public boolean salvar(Feirante feirante) {
-        // TODO: Implementar controle
-        return false;
+    @GetMapping("/{cpf}")
+    public ResponseEntity<?> buscarPorCpf(@PathVariable("cpf") String cpf) throws DAOException {
+        Feirante entidade = feiranteService.buscarPorCpf(cpf);
+        return entidade == null ? UsuarioApiErros.erro(HttpStatus.NOT_FOUND, "Cadastro não encontrado.") : ResponseEntity.ok(entidade);
     }
 
-    public List<Feirante> listarTodos() {
-        // TODO: Implementar controle
-        return null;
+    @PutMapping("/{cpf}")
+    public ResponseEntity<?> atualizar(@PathVariable("cpf") String cpf, @RequestBody Feirante entidade) throws DAOException {
+        entidade.setCpf(cpf); // CPF da URL é a chave primária e não pode ser alterado.
+        return feiranteService.atualizar(entidade) ? ResponseEntity.ok(entidade)
+                : UsuarioApiErros.erro(HttpStatus.NOT_FOUND, "Cadastro não encontrado.");
     }
 
-    public Feirante buscarPorCpf(String cpf) {
-        // TODO: Implementar controle
-        return null;
-    }
-
-    public boolean atualizar(Feirante feirante) {
-        // TODO: Implementar controle
-        return false;
-    }
-
-    public boolean excluir(String cpf) {
-        // TODO: Implementar controle
-        return false;
+    @DeleteMapping("/{cpf}")
+    public ResponseEntity<?> excluir(@PathVariable("cpf") String cpf) throws DAOException {
+        return feiranteService.deletar(cpf) ? ResponseEntity.noContent().build()
+                : UsuarioApiErros.erro(HttpStatus.NOT_FOUND, "Cadastro não encontrado.");
     }
 }
