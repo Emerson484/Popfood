@@ -5,7 +5,6 @@ import java.sql.DriverManager;
 import java.sql.SQLException;
 
 /**
- * ConnectionFactory do projeto (padrão da Aula 14, slide 14).
  *
  * Usuário e senha NÃO ficam no código: são lidos das variáveis de ambiente
  * DB_URL, DB_USER e DB_PASS. Se não existirem, usa os valores padrão abaixo.
