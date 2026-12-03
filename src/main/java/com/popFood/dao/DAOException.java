@@ -1,7 +1,7 @@
 package com.popFood.dao;
 
 /**
- * Exceção da camada DAO (padrão da Aula 14, slide 15).
+ * Exceção da camada DAO 
  * Os DAOs capturam SQLException e lançam DAOException,
  * assim o SQLException não "vaza" para o service/controller.
  */
