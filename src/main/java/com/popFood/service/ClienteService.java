@@ -1,43 +1,56 @@
 package com.popFood.service;
 
 import com.popFood.dao.ClienteDAO;
+import com.popFood.dao.DAOException;
 import com.popFood.model.Cliente;
 import java.util.List;
 
 public class ClienteService {
+    private final ClienteDAO clienteDAO;
 
-    private ClienteDAO clienteDAO;
+    public ClienteService() { this(new ClienteDAO()); }
+    public ClienteService(ClienteDAO clienteDAO) { this.clienteDAO = clienteDAO; }
 
-    public ClienteService() {
-        this.clienteDAO = new ClienteDAO();
+    public boolean inserir(Cliente entidade) throws DAOException {
+        validar(entidade);
+        if (clienteDAO.buscarPorId(entidade.getCpf()) != null)
+            throw new CadastroConflitoException("Já existe uma conta com esse CPF.");
+        validarEmailDisponivel(entidade);
+        return clienteDAO.inserir(entidade);
     }
 
-    public ClienteService(ClienteDAO clienteDAO) {
-        this.clienteDAO = clienteDAO;
+    public List<Cliente> listarTodos() throws DAOException { return clienteDAO.listarTodos(); }
+
+    public Cliente buscarPorCpf(String cpf) throws DAOException {
+        return clienteDAO.buscarPorId(UsuarioValidacao.cpf(cpf));
     }
 
-    public boolean inserir(Cliente cliente) {
-        // TODO: Implementar regras de negócio
-        return false;
+    public Cliente buscarPorEmail(String email) throws DAOException {
+        return clienteDAO.buscarPorEmail(UsuarioValidacao.email(email));
     }
 
-    public List<Cliente> listarTodos() {
-        // TODO: Implementar regras de negócio
-        return null;
+    public boolean atualizar(Cliente entidade) throws DAOException {
+        validar(entidade);
+        if (clienteDAO.buscarPorId(entidade.getCpf()) == null) return false;
+        validarEmailDisponivel(entidade);
+        return clienteDAO.atualizar(entidade);
     }
 
-    public Cliente buscarPorCpf(String cpf) {
-        // TODO: Implementar regras de negócio
-        return null;
+    public boolean deletar(String cpf) throws DAOException {
+        return clienteDAO.deletar(UsuarioValidacao.cpf(cpf));
     }
 
-    public boolean atualizar(Cliente cliente) {
-        // TODO: Implementar regras de negócio
-        return false;
+    private void validar(Cliente entidade) {
+        if (entidade == null) throw new IllegalArgumentException("Informe os dados do cadastro.");
+        entidade.setCpf(UsuarioValidacao.cpf(entidade.getCpf()));
+        entidade.setNome(UsuarioValidacao.nome(entidade.getNome()));
+        entidade.setEmail(UsuarioValidacao.email(entidade.getEmail()));
+        entidade.setTelefone(UsuarioValidacao.telefone(entidade.getTelefone()));
     }
 
-    public boolean deletar(String cpf) {
-        // TODO: Implementar regras de negócio
-        return false;
+    private void validarEmailDisponivel(Cliente entidade) throws DAOException {
+        Cliente existente = clienteDAO.buscarPorEmail(entidade.getEmail());
+        if (existente != null && !existente.getCpf().equals(entidade.getCpf()))
+            throw new CadastroConflitoException("Este e-mail já está cadastrado.");
     }
 }

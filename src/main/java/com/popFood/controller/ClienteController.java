@@ -1,43 +1,52 @@
 package com.popFood.controller;
 
+import com.popFood.dao.DAOException;
 import com.popFood.model.Cliente;
 import com.popFood.service.ClienteService;
-import java.util.List;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
 
+@RestController
+@RequestMapping("/api/clientes")
 public class ClienteController {
+    private final ClienteService clienteService;
 
-    private ClienteService clienteService;
+    public ClienteController() { this(new ClienteService()); }
+    public ClienteController(ClienteService clienteService) { this.clienteService = clienteService; }
 
-    public ClienteController() {
-        this.clienteService = new ClienteService();
+    @PostMapping
+    public ResponseEntity<?> salvar(@RequestBody Cliente entidade) throws DAOException {
+        if (!clienteService.inserir(entidade))
+            return UsuarioApiErros.erro(HttpStatus.INTERNAL_SERVER_ERROR, "Cadastro não realizado.");
+        return ResponseEntity.status(HttpStatus.CREATED).body(entidade);
     }
 
-    public ClienteController(ClienteService clienteService) {
-        this.clienteService = clienteService;
+    @GetMapping
+    public ResponseEntity<?> listarTodos(@RequestParam(value = "email", required = false) String email) throws DAOException {
+        if (email != null) {
+            Cliente entidade = clienteService.buscarPorEmail(email);
+            return entidade == null ? UsuarioApiErros.erro(HttpStatus.NOT_FOUND, "Cadastro não encontrado.") : ResponseEntity.ok(entidade);
+        }
+        return ResponseEntity.ok(clienteService.listarTodos());
     }
 
-    public boolean salvar(Cliente cliente) {
-        // TODO: Implementar controle
-        return false;
+    @GetMapping("/{cpf}")
+    public ResponseEntity<?> buscarPorCpf(@PathVariable("cpf") String cpf) throws DAOException {
+        Cliente entidade = clienteService.buscarPorCpf(cpf);
+        return entidade == null ? UsuarioApiErros.erro(HttpStatus.NOT_FOUND, "Cadastro não encontrado.") : ResponseEntity.ok(entidade);
     }
 
-    public List<Cliente> listarTodos() {
-        // TODO: Implementar controle
-        return null;
+    @PutMapping("/{cpf}")
+    public ResponseEntity<?> atualizar(@PathVariable("cpf") String cpf, @RequestBody Cliente entidade) throws DAOException {
+        entidade.setCpf(cpf); // CPF da URL é a chave primária e não pode ser alterado.
+        return clienteService.atualizar(entidade) ? ResponseEntity.ok(entidade)
+                : UsuarioApiErros.erro(HttpStatus.NOT_FOUND, "Cadastro não encontrado.");
     }
 
-    public Cliente buscarPorCpf(String cpf) {
-        // TODO: Implementar controle
-        return null;
-    }
-
-    public boolean atualizar(Cliente cliente) {
-        // TODO: Implementar controle
-        return false;
-    }
-
-    public boolean excluir(String cpf) {
-        // TODO: Implementar controle
-        return false;
+    @DeleteMapping("/{cpf}")
+    public ResponseEntity<?> excluir(@PathVariable("cpf") String cpf) throws DAOException {
+        return clienteService.deletar(cpf) ? ResponseEntity.noContent().build()
+                : UsuarioApiErros.erro(HttpStatus.NOT_FOUND, "Cadastro não encontrado.");
     }
 }
