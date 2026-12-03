@@ -74,21 +74,26 @@ public class ProdutoController {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
         } catch (com.popFood.dao.DAOException e) {
             // Tratamento especifico para violao de constraint (ex: ON DELETE RESTRICT)
-            // Código 409 Conflict indica que a operacao nao pode ser completada devido ao estado atual do recurso
             String mensagemUsuario = "Não é possível excluir este produto.";
             if (e.getMessage() != null && e.getMessage().contains("histórico de vendas")) {
                 mensagemUsuario = e.getMessage();
             }
             return ResponseEntity.status(HttpStatus.CONFLICT)
-                    .body("erro: " + mensagemUsuario);
+                    .body(new java.util.LinkedHashMap<String, String>() {{
+                        put("message", mensagemUsuario);
+                    }});
         } catch (IllegalArgumentException e) {
             // Dados invalidos (nome vazio, preco invalido, etc.)
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                    .body("erro: " + e.getMessage());
+                    .body(new java.util.LinkedHashMap<String, String>() {{
+                        put("message", e.getMessage());
+                    }});
         } catch (Exception e) {
             // Erro inesperado - nao expor detalhes internos do banco
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body("erro: ocorreu um problema ao processar a exclusao do produto.");
+                    .body(new java.util.LinkedHashMap<String, String>() {{
+                        put("message", "Ocorreu um problema ao processar a exclusão do produto.");
+                    }});
         }
     }
 }

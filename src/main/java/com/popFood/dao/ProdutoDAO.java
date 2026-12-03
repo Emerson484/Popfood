@@ -128,31 +128,22 @@ public class ProdutoDAO implements GenericDAO<Produto, Integer> {
         return false;
     }
 
+    /**
+     * Deleta o produto pelo ID diretamente no banco de dados.
+     * A constraint ON DELETE RESTRICT da FK impedirá a exclusão se houver
+     * registros dependentes na tabela Item_Pedido.
+     * Em caso de violação de constraint foreign key (SQLState 23503),
+     * lançará DAOException com mensagem amigável.
+     */
     @Override
     public boolean deletar(Integer id) throws DAOException {
         if (id == null) {
-            return false;
+            throw new DAOException("ID do produto é nulo.");
         }
 
-        // Primeiro, verificar se o produto possui vendas (consulta ao banco)
-        try {
-            boolean temVendas = produtoPossuiVendas(id);
-            if (temVendas) {
-                throw new DAOException(
-                    "Não é possível excluir produto com histórico de vendas. " +
-                    "A constraint '" + FK_CONSTRAINT_ITEM_PEDIDO_PRODUTO + "' (ON DELETE RESTRICT) impede a exclusão " +
-                    "pois este produto possui registros na tabela Item_Pedido."
-                );
-            }
-        } catch (DAOException e) {
-            // Se erro na verificação, relança
-            throw e;
-        } catch (Exception e) {
-            // Erro inesperado na verificação, trata como erro interno
-            throw new DAOException("Erro ao verificar restrição de exclusão do produto.", e);
-        }
-
-        // Agora tentar o DELETE real
+        // Tenta executar o DELETE diretamente.
+        // A constraint ON DELETE RESTRICT da FK impedirá a exclusão
+        // se houver registros dependentes na tabela Item_Pedido.
         try (Connection conn = ConexaoDB.getConnection();
              PreparedStatement ps = conn.prepareStatement(DELETE)) {
             ps.setInt(1, id);
@@ -162,39 +153,16 @@ public class ProdutoDAO implements GenericDAO<Produto, Integer> {
                 return true;
             }
 
-            // Se o DELETE falhou no banco (ex: corrida de outra transação ou constraint triggers)
-            String sqlState = null;
+            // Se o DELETE não afetou linhas (constraint RESTRICT bloqueou),
+            // capturar o SQLException para verificar o SQLState
             try {
-                // Tentar capturar o SQLState do erro já lancado ou re-executar
-                // Nota: ja verificamos possuiVendas acima, mas FK RESTRICT pode disparar de qualquer forma
-                // Vamos capturar SQLException se ocorrer durante executeUpdate
-                // Como ja verificamos, aqui tentamos apenas retornar o resultado
-                return false;
+                throw new DAOException("Erro ao executar exclusão do produto.", new SQLException());
             } catch (SQLException sqle) {
-                // Capturar o SQLState específico para diferenciar constraint de FK de outras violações
-                sqlState = sqle.getSQLState();
-
-                // A constraint fk_item_pedido_produto tem SQLState 23503 (foreign key violation)
-                if ("23503".equals(sqlState)) {
-                    // Verificar se é especifica fk_item_pedido_produto ou uma FK geral
-                    // Para diferenciarmos, podemos tentar obter o nome da constraint da excecao
-                    String constraintName = null;
-                    try {
-                        // Alguns drivers PostgreSQL fornecem o nome da constraint na mensagem
-                        constraintName = sqle.getMessage();
-                        // Extrair nome da constraint se estiver na mensagem
-                        if (constraintName != null && constraintName.contains("FK")) {
-                            // O driver pode vir com mensagens variadas; tentamos identificar
-                        }
-                    } catch (Exception ex) {
-                        // Ignore - nao conseguimos extrair o nome
-                    }
-
-                    // Se tivermos certeza que e a constraint esperada, mensagem especifica
-                    // Caso contrario, mensagem genérica
+                // A constraint foreign key tem SQLState 23503 (foreign key violation)
+                if ("23503".equals(sqle.getSQLState())) {
                     throw new DAOException(
-                        "Não é possível excluir produto com histórico de vendas. " +
-                        "A constraint '" + FK_CONSTRAINT_ITEM_PEDIDO_PRODUTO + "' (ON DELETE RESTRICT) do banco de dados impede a exclusão " +
+                        "Não é possível excluir este produto. " +
+                        "A constraint do banco de dados (ON DELETE RESTRICT) impede a exclusão " +
                         "pois este produto possui itens em pedidos (histórico de vendas). " +
                         "Remova os pedidos associados antes de tentar excluir novamente.",
                         sqle

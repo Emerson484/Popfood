@@ -1,5 +1,6 @@
 package com.popFood.service;
 
+import com.popFood.dao.DAOException;
 import com.popFood.dao.ProdutoDAO;
 import com.popFood.model.Produto;
 import java.math.BigDecimal;
@@ -17,7 +18,7 @@ public class ProdutoService {
         this.produtoDAO = produtoDAO;
     }
 
-    public boolean inserir(Produto produto) {
+    public boolean inserir(Produto produto) throws DAOException {
         try {
             // Validacao: nome nao pode ser nulo ou vazio
             if (produto.getNome() == null || produto.getNome().trim().isEmpty()) {
@@ -28,33 +29,39 @@ public class ProdutoService {
                 throw new IllegalArgumentException("Preco deve ser maior que zero.");
             }
             // Validacao: cpf_feirante pode ser NULL (catálogo inicial) ou '00000000000' (PopFood)
-            // Nao lancamos excecao FK aqui; o DAO/BD fara a validacao de integridade se necessario
+            // Nao lancamos excecao FK aqui; o DAO/BD fera a validacao de integridade se necessario
 
             return produtoDAO.inserir(produto);
         } catch (IllegalArgumentException e) {
             throw e;
+        } catch (DAOException e) {
+            throw e;
         } catch (Exception e) {
-            throw new RuntimeException("Erro ao inserir produto: " + e.getMessage(), e);
+            throw new DAOException("Erro ao inserir produto: " + e.getMessage(), e);
         }
     }
 
-    public List<Produto> listarTodos() {
+    public List<Produto> listarTodos() throws DAOException {
         try {
             return produtoDAO.listarTodos();
+        } catch (DAOException e) {
+            throw e;
         } catch (Exception e) {
-            throw new RuntimeException("Erro ao listar produtos: " + e.getMessage(), e);
+            throw new DAOException("Erro ao listar produtos: " + e.getMessage(), e);
         }
     }
 
-    public Produto buscarPorId(int idProduto) {
+    public Produto buscarPorId(int idProduto) throws DAOException {
         try {
             return produtoDAO.buscarPorId(idProduto);
+        } catch (DAOException e) {
+            throw e;
         } catch (Exception e) {
-            throw new RuntimeException("Erro ao buscar produto por ID: " + e.getMessage(), e);
+            throw new DAOException("Erro ao buscar produto por ID: " + e.getMessage(), e);
         }
     }
 
-    public boolean atualizar(Produto produto) {
+    public boolean atualizar(Produto produto) throws DAOException {
         try {
             // Validacoes similares ao inserir
             if (produto.getNome() == null || produto.getNome().trim().isEmpty()) {
@@ -66,18 +73,22 @@ public class ProdutoService {
             return produtoDAO.atualizar(produto);
         } catch (IllegalArgumentException e) {
             throw e;
+        } catch (DAOException e) {
+            throw e;
         } catch (Exception e) {
-            throw new RuntimeException("Erro ao atualizar produto: " + e.getMessage(), e);
+            throw new DAOException("Erro ao atualizar produto: " + e.getMessage(), e);
         }
     }
 
-    public boolean deletar(int idProduto) {
+    public boolean deletar(int idProduto) throws DAOException {
         try {
-            // A verificacao final (ON DELETE RESTRICT) ocorre no DAO via consulta e captura de excecao.
+            // A verificacao final (ON DELETE RESTRICT) ocorre no DAO via captura de excecao SQL.
             // Aqui apenas delegamos; o DAO lancara DAOException com mensagem adequada se houver vendas.
             return produtoDAO.deletar(idProduto);
+        } catch (DAOException e) {
+            throw e;
         } catch (Exception e) {
-            throw new RuntimeException("Erro ao excluir produto: " + e.getMessage(), e);
+            throw new DAOException("Erro ao excluir produto: " + e.getMessage(), e);
         }
     }
 
@@ -88,6 +99,10 @@ public class ProdutoService {
      */
     public boolean possuiVendas(int idProduto) {
         try {
+            // NOTE: A verificação de vendas foi removida do DAO.deletar() pois a constraint
+            // ON DELETE RESTRICT do banco de dados agora trata isso diretamente no DELETE.
+            // Este método mantém a consulta para consulta UI/other purposes, mas pode retornar
+            // resultados inconsistentes se a constraint ja bloqueou a exclusão.
             return produtoDAO.produtoPossuiVendas(idProduto);
         } catch (Exception e) {
             throw new RuntimeException("Erro ao verificar historico de vendas do produto " + idProduto + ": " + e.getMessage(), e);
