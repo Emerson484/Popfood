@@ -4,9 +4,15 @@ import com.popFood.model.Produto;
 import com.popFood.service.ProdutoService;
 import java.util.List;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/api/produtos")
 public class ProdutoController {
 
-    private ProdutoService produtoService;
+    private final ProdutoService produtoService;
 
     public ProdutoController() {
         this.produtoService = new ProdutoService();
@@ -16,28 +22,73 @@ public class ProdutoController {
         this.produtoService = produtoService;
     }
 
-    public boolean salvar(Produto produto) {
-        // TODO: Implementar controle
-        return false;
+    @GetMapping
+    public ResponseEntity<List<Produto>> listarTodos() {
+        List<Produto> lista = produtoService.listarTodos();
+        return ResponseEntity.ok(lista);
     }
 
-    public List<Produto> listarTodos() {
-        // TODO: Implementar controle
-        return null;
+    @GetMapping("/{id}")
+    public ResponseEntity<Produto> buscarPorId(@PathVariable("id") int id) {
+        Produto produto = produtoService.buscarPorId(id);
+        if (produto == null) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        }
+        return ResponseEntity.ok(produto);
     }
 
-    public Produto buscarPorId(int idProduto) {
-        // TODO: Implementar controle
-        return null;
+    @PostMapping
+    public ResponseEntity<Produto> criar(@RequestBody(required = false) Produto produto) {
+        if (produto == null) {
+            return ResponseEntity.badRequest().build();
+        }
+        boolean criado = produtoService.inserir(produto);
+        if (criado) {
+            return ResponseEntity.status(HttpStatus.CREATED).body(produto);
+        }
+        return ResponseEntity.badRequest().build();
     }
 
-    public boolean atualizar(Produto produto) {
-        // TODO: Implementar controle
-        return false;
+    @PutMapping("/{id}")
+    public ResponseEntity<Produto> atualizar(@PathVariable("id") int id, @RequestBody(required = false) Produto produto) {
+        if (produto == null) {
+            return ResponseEntity.badRequest().build();
+        }
+        produto.setIdProduto(id);
+        boolean atualizado = produtoService.atualizar(produto);
+        if (atualizado) {
+            return ResponseEntity.ok(produto);
+        }
+        // Produto nao encontrado (ID nao corresponde a nenhum registro)
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
     }
 
-    public boolean excluir(int idProduto) {
-        // TODO: Implementar controle
-        return false;
+    @DeleteMapping("/{id}")
+    public ResponseEntity<?> excluir(@PathVariable("id") int id) {
+        try {
+            boolean removido = produtoService.deletar(id);
+            if (removido) {
+                return ResponseEntity.ok().build();
+            }
+            // Se deletar retornou false ou produto nao encontrado
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        } catch (com.popFood.dao.DAOException e) {
+            // Tratamento especifico para violao de constraint (ex: ON DELETE RESTRICT)
+            // Código 409 Conflict indica que a operacao nao pode ser completada devido ao estado atual do recurso
+            String mensagemUsuario = "Não é possível excluir este produto.";
+            if (e.getMessage() != null && e.getMessage().contains("histórico de vendas")) {
+                mensagemUsuario = e.getMessage();
+            }
+            return ResponseEntity.status(HttpStatus.CONFLICT)
+                    .body("erro: " + mensagemUsuario);
+        } catch (IllegalArgumentException e) {
+            // Dados invalidos (nome vazio, preco invalido, etc.)
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body("erro: " + e.getMessage());
+        } catch (Exception e) {
+            // Erro inesperado - nao expor detalhes internos do banco
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body("erro: ocorreu um problema ao processar a exclusao do produto.");
+        }
     }
 }
