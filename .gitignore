@@ -1,1 +1,16 @@
+# Arquivos compilados (Maven)
+/target/
 
+# Configurações pessoais do Eclipse (o Eclipse recria a partir do pom.xml)
+.classpath
+.project
+.settings/
+
+# Configurações pessoais do IntelliJ, NetBeans e VS Code
+.idea/
+*.iml
+nbproject/
+.vscode/
+
+# Ferramentas locais
+.claude/
