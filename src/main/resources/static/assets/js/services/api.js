@@ -1,31 +1,18 @@
 /* =========================================================
-   Camada de acesso a dados.
-   Todos os services retornam Promises — exatamente como fariam
-   com fetch() para uma API REST. Assim, na integração com o
-   Java, basta trocar o corpo das funções por chamadas HTTP,
-   sem mexer nas telas.
-
-   Exemplo de troca (ProdutoService.listar):
-     return Api.http('GET', '/produtos?busca=' + busca);
+   Camada de acesso à API.
+   Todos os services usam Api.http(), que chama a API REST do
+   back-end Java (Spring Boot). As telas não conhecem HTTP:
+   só chamam os services, que devolvem Promises.
    ========================================================= */
 (function () {
   class ApiError extends Error {
     constructor(message, code) { super(message); this.name = 'ApiError'; this.code = code || 'ERRO'; }
   }
 
-  const clone = (v) => (v === undefined ? v : JSON.parse(JSON.stringify(v)));
-
   const Api = {
     ApiError,
 
-    /** Executa uma operação mockada com latência simulada */
-    async mock(fn) {
-      await Utils.sleep(APP_CONFIG.MOCK_DELAY);
-      const result = fn();
-      return clone(result);
-    },
-
-    /** Pronto para uso futuro com o back-end Java (não usado no protótipo) */
+    /** Faz a requisição à API Java e devolve o JSON da resposta */
     async http(method, path, body) {
       const res = await fetch(APP_CONFIG.API_BASE_URL + path, {
         method,

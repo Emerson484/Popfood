@@ -1,5 +1,5 @@
 /* ClienteService e FeiranteService — integração REST com PostgreSQL.
-   Usa Api.http como PedidoService, independentemente do mock de produtos. */
+   Usa Api.http, como os demais services. */
 (function () {
   async function buscarOuNull(path) {
     try { return await Api.http('GET', path); }

@@ -5,9 +5,7 @@
 - **Comprador (Cliente)** — marketplace para buscar produtos, montar o carrinho, finalizar pedidos e acompanhar o status.
 - **Feirante (Vendedor)** — painel administrativo para cadastrar produtos e gerenciar pedidos e vendas.
 
-> ⚠️ **Somente front-end.** Não há back-end, API nem banco de dados nesta etapa.
-> Os dados são **fictícios** e ficam salvos no `localStorage` do navegador, simulando as tabelas do PostgreSQL.
-> O projeto foi organizado para ser integrado depois ao **Java + PostgreSQL** pelos outros integrantes.
+Este é o front-end do projeto. Todos os dados vêm da **API Java (Spring Boot)**, que grava e consulta o **PostgreSQL**. No navegador ficam só a sessão do usuário e o carrinho, que vira `Pedido` + `Item_Pedido` no banco quando a compra é finalizada.
 
 Tecnologias: **HTML5, CSS3 e JavaScript puro**. Sem frameworks e sem dependências; os ícones são SVG próprios.
 As fontes *Plus Jakarta Sans* (textos) e *Lilita One* (nome PopFood) vêm do Google Fonts. Sem internet, o sistema usa a fonte padrão do sistema operacional.
@@ -16,28 +14,13 @@ As fontes *Plus Jakarta Sans* (textos) e *Lilita One* (nome PopFood) vêm do Goo
 
 ## ▶️ Como executar
 
-### Opção 1: abrir direto (mais simples)
-Dê dois cliques em **`index.html`** para abrir no **Google Chrome** ou no **Microsoft Edge**.
-
-### Opção 2: servidor local (recomendado para apresentar)
-- **VS Code:** instale a extensão *Live Server*, clique com o botão direito em `index.html` e escolha **Open with Live Server**.
-- **Node.js:** na pasta do projeto, rode:
-  ```bash
-  npx serve .
-  ```
-  e acesse o endereço exibido (ex.: `http://localhost:3000`).
+O site é servido pelo próprio back-end. Siga as instruções do [README principal](../../../../README.md), seção "Como executar" (criar o banco, informar as credenciais e rodar `.\mvnw spring-boot:run`) e acesse **http://localhost:8080**.
 
 ### Dados iniciais
-O sistema começa **sem nenhum comprador, feirante ou pedido**. Só o **catálogo de 31 produtos** vem cadastrado.
-Como ainda não há feirantes, esses produtos ficam com `cpf_feirante = null` e aparecem na loja como vendidos pela **PopFood**.
+O banco começa com o **catálogo de produtos** cadastrado pelos scripts de `src/main/resources/db/`. Esses produtos pertencem ao feirante **PopFood**, criado pelo próprio script.
 
 Para usar, **crie uma conta** (comprador ou feirante) na tela inicial. O CPF precisa ser válido. Para testes, use por exemplo `111.444.777-35`.
-Como o banco **não tem coluna de senha**, qualquer senha com **4 ou mais caracteres** é aceita.
-
-> ⚠️ No PostgreSQL, se `Produto.cpf_feirante` for `NOT NULL`, o catálogo inicial precisa de um feirante dono antes de ir para o banco real.
-
-### Restaurar os dados
-Para voltar ao estado inicial (só o catálogo), abra o DevTools (**F12**), vá em **Application → Local Storage** e apague a chave `popfood_db_v2`. Os dados iniciais são recriados ao recarregar a página.
+Como o banco **não tem coluna de senha**, o login é demonstrativo: qualquer senha com **4 ou mais caracteres** é aceita.
 
 ### Roteiro sugerido para a apresentação
 1. Crie uma conta de **Comprador**. Pesquise e abra os detalhes de um produto.
@@ -46,14 +29,14 @@ Para voltar ao estado inicial (só o catálogo), abra o DevTools (**F12**), vá 
 4. Saia e crie uma conta de **Feirante**. **Cadastre**, **edite** e **exclua** produtos da sua banca.
 5. Entre de novo como comprador e compre um produto desse feirante.
 6. Como feirante, o pedido aparece no dashboard e em **Pedidos**. Clique em **Confirmar** e depois em **Iniciar preparo** para mudar o status.
-7. Tente excluir um produto que já foi vendido para ver a regra *ON DELETE RESTRICT*.
+7. Tente excluir um produto que já foi vendido para ver a regra *ON DELETE RESTRICT* do banco.
 
 ---
 
 ## 📁 Estrutura de pastas
 
 ```
-feira-digital/
+static/
 ├── index.html                    # Acesso: escolha de perfil, login e cadastro
 ├── pages/
 │   ├── comprador/
@@ -75,16 +58,13 @@ feira-digital/
     ├── img/logo.svg
     └── js/
         ├── core/                 # Utilitários sem regra de negócio
-        │   ├── config.js         # Configurações, chaves e STATUS do pedido
+        │   ├── config.js         # URL da API, chaves e STATUS do pedido
         │   ├── utils.js          # Formatação (R$, datas), máscaras, validação de CPF
         │   ├── icons.js          # Ícones SVG
         │   ├── visuals.js        # Imagem do produto derivada do nome
         │   └── ui.js             # Toast, modal, confirmação, badges, timeline
-        ├── data/                 # ⚠ Apenas no protótipo (substituído pelo banco)
-        │   ├── seed.js           # Dados iniciais: só o catálogo de produtos
-        │   └── db.js             # "Banco" em localStorage + SERIAL
-        ├── services/             # 🔌 Ponto de integração com o back-end Java
-        │   ├── api.js            # Helper mock() e http() (fetch)
+        ├── services/             # 🔌 Comunicação com a API Java
+        │   ├── api.js            # Api.http(): fetch + tratamento de erros
         │   ├── auth.service.js
         │   ├── usuario.service.js   # ClienteService / FeiranteService
         │   ├── produto.service.js
@@ -111,65 +91,51 @@ Os objetos JavaScript usam **os mesmos nomes das colunas** do script SQL, em min
 **Relacionamentos respeitados:** um feirante tem vários produtos, um cliente faz vários pedidos e um pedido tem vários `Item_Pedido`, cada um ligando o pedido a um produto.
 Um pedido pode ter produtos de **feirantes diferentes**. Cada feirante vê os pedidos que contêm seus produtos e a "sua parte" do valor.
 
-**Regras de integridade simuladas no front:**
+**Regras de integridade garantidas pelo banco** (e validadas também pela API, para mostrar mensagens claras):
 - `NOT NULL`: nome, CPF, e-mail, preço e quantidade são obrigatórios.
 - `UNIQUE`: CPF e e-mail não se repetem (em Cliente e em Feirante).
-- `CHECK`: preço e quantidade maiores que zero.
+- `CHECK`: preço e quantidade maiores que zero; valor total não negativo.
 - `ON DELETE RESTRICT`: um produto que já aparece em `Item_Pedido` **não pode ser excluído**.
-- `preco_unitario` guarda o preço do produto **no momento da compra**, e `valor_total` = Σ quantidade × preco_unitario.
+- `preco_unitario` guarda o preço do produto **no momento da compra**, e `valor_total` = Σ quantidade × preco_unitario, calculado no servidor.
 
 **Nenhuma entidade ou coluna nova foi criada.** Para isso, foram adotadas três convenções apenas visuais:
 1. **Unidade de venda** (kg, un, maço...): fica dentro do próprio `nome`, entre parênteses. Exemplo: `"Tomate Italiano (kg)"`. O formulário do feirante tem um seletor de unidade que monta esse nome. Produtos vendidos por kg aceitam quantidades fracionadas (0,5 kg), aproveitando o `DECIMAL(10,3)`.
 2. **Imagem do produto**: é **derivada do nome** (`core/visuals.js`) e não é salva. Se o grupo quiser fotos reais no futuro, basta trocar a função `Visuals.html()`.
-3. **Senha**: aparece no login e no cadastro, mas **não é armazenada**, porque o banco não tem esse campo. Pelo mesmo motivo, o **"Esqueci minha senha"** é simulado: a tela valida o e-mail e mostra a confirmação de envio, mas nenhum e-mail é enviado de verdade. A mensagem é sempre a mesma, exista a conta ou não, para não revelar quais e-mails estão cadastrados.
+3. **Senha**: aparece no login e no cadastro, mas **não é armazenada**, porque o banco não tem esse campo. Pelo mesmo motivo, o **"Esqueci minha senha"** informa que a recuperação está indisponível.
 
 **Status do pedido** (`Pedido.Status`, VARCHAR(30)) seguem este fluxo:
 `Pendente → Confirmado → Em preparo → Pronto para retirada → Entregue` (ou `Cancelado`).
 Os valores estão em `assets/js/core/config.js`.
 
-**Carrinho:** não é tabela. Fica só no navegador e, ao finalizar, vira `1 Pedido + N Item_Pedido`.
+**Carrinho:** não é tabela. Fica só no navegador e, ao finalizar, vira `1 Pedido + N Item_Pedido` no banco, numa única transação.
 
 ---
 
-## 🔌 Guia de integração com o back-end (Java + PostgreSQL)
+## 🔌 Integração com o back-end
 
-As telas **nunca acessam os dados diretamente**: elas sempre chamam os **services** (`assets/js/services/`), que retornam *Promises*.
-Para integrar, basta **trocar o corpo das funções dos services** por chamadas HTTP. As telas não precisam mudar.
+As telas **nunca acessam os dados diretamente**: elas sempre chamam os **services** (`assets/js/services/`), que usam `Api.http()` para falar com a API Java. A URL da API fica em `assets/js/core/config.js` (`API_BASE_URL`).
 
-```js
-// Hoje (mock):
-listar(filtros) { return Api.mock(() => /* lê do localStorage */); }
+| Service | Função | Endpoint |
+|---------|--------|----------|
+| `AuthService` | `login(tipo, email, senha)` | `POST /api/auth/login` |
+| `ClienteService` | `criar`, `buscar`, `buscarPorEmail`, `atualizar`, `excluir` | `POST /api/clientes`, `GET /api/clientes?email=`, `GET/PUT/DELETE /api/clientes/{cpf}` |
+| `FeiranteService` | `listar`, `criar`, `buscar`, `atualizar`, `excluir` | `GET/POST /api/feirantes`, `GET/PUT/DELETE /api/feirantes/{cpf}` |
+| `ProdutoService` | `listar`, `buscar`, `criar`, `atualizar`, `excluir`, `possuiVendas` | `GET /api/produtos?feirante=`, `POST /api/produtos`, `GET/PUT/DELETE /api/produtos/{id}`, `GET /api/produtos/{id}/vendas` |
+| `PedidoService` | `criar(cpf_cliente, itens)` | `POST /api/pedidos` (cria Pedido + Item_Pedido em uma transação) |
+| `PedidoService` | `listarPorCliente`, `listarPorFeirante` | `GET /api/pedidos?cliente={cpf}`, `GET /api/pedidos?feirante={cpf}` |
+| `PedidoService` | `detalhes`, `atualizarStatus` | `GET /api/pedidos/{id}`, `PATCH /api/pedidos/{id}/status` |
 
-// Depois (API Java):
-listar(filtros) { return Api.http('GET', '/produtos?busca=' + encodeURIComponent(filtros.busca || '')); }
-```
-
-Configure a URL da API em `assets/js/core/config.js` (`API_BASE_URL`). Os endpoints sugeridos estão no topo de cada service:
-
-| Service | Função | Endpoint sugerido |
-|---------|--------|-------------------|
-| `AuthService` | `login(tipo, email, senha)` | `POST /auth/login` |
-| `AuthService` | `recuperarSenha(tipo, email)` | `POST /auth/recuperar-senha` (gera token e envia o link por e-mail) |
-| `ClienteService` | `criar`, `buscar`, `atualizar` | `POST /clientes`, `GET/PUT /clientes/{cpf}` |
-| `FeiranteService` | `listar`, `criar`, `buscar`, `atualizar` | `GET/POST /feirantes`, `GET/PUT /feirantes/{cpf}` |
-| `ProdutoService` | `listar`, `buscar`, `criar`, `atualizar`, `excluir` | `GET/POST /produtos`, `GET/PUT/DELETE /produtos/{id}` |
-| `PedidoService` | `criar(cpf_cliente, itens)` | `POST /pedidos` (cria Pedido + Item_Pedido em uma transação) |
-| `PedidoService` | `listarPorCliente`, `listarPorFeirante` | `GET /pedidos?cliente={cpf}`, `GET /pedidos?feirante={cpf}` |
-| `PedidoService` | `detalhes`, `atualizarStatus` | `GET /pedidos/{id}`, `PATCH /pedidos/{id}/status` |
-
-Os JSON esperados usam os mesmos nomes das colunas (`id_produto`, `cpf_feirante`, `valor_total`...).
-Algumas respostas trazem também campos de *JOIN* para exibição: `feirante_nome` em produtos; `cliente` e `itens[]` (com `produto_nome` e `subtotal`) em pedidos.
-No Java, esses campos podem vir de DTOs.
-
-Depois da integração, os arquivos `assets/js/data/seed.js` e `assets/js/data/db.js` podem ser removidos.
+Os JSON usam os mesmos nomes das colunas (`id_produto`, `cpf_feirante`, `valor_total`...).
+Algumas respostas trazem também campos de *JOIN* para exibição: `feirante_nome`, `vendidos` e `receita` em produtos; `cliente` e `itens[]` (com `produto_nome` e `subtotal`) em pedidos.
+Quando a API recusa uma operação (por exemplo, e-mail repetido ou produto com vendas), ela devolve `{ "message": "..." }` e a tela mostra essa mensagem.
 
 ---
 
 ## ✅ Funcionalidades
 
-**Acesso:** escolha de perfil, login simulado para cada tipo de usuário, "Esqueci minha senha" (envio simulado), cadastro de comprador e de feirante (com validação de CPF, e-mail e senha), redirecionamento para o ambiente certo e proteção das páginas por perfil.
+**Acesso:** escolha de perfil, login demonstrativo para cada tipo de usuário, cadastro de comprador e de feirante (com validação de CPF, e-mail e senha), redirecionamento para o ambiente certo e proteção das páginas por perfil.
 
-**Comprador:** página inicial com destaque, feirantes e catálogo; busca (no topo e no catálogo); filtro por feirante; ordenação; cards com imagem, nome, preço e feirante; modal de detalhes; carrinho agrupado por feirante (adicionar, remover, alterar quantidade, esvaziar); finalização simulada; histórico de pedidos com filtros; linha do tempo do status; cancelamento de pedido pendente; "comprar novamente"; edição do perfil.
+**Comprador:** página inicial com destaque, feirantes e catálogo; busca (no topo e no catálogo); filtro por feirante; ordenação; cards com imagem, nome, preço e feirante; modal de detalhes; carrinho agrupado por feirante (adicionar, remover, alterar quantidade, esvaziar); finalização do pedido; histórico de pedidos com filtros; linha do tempo do status; cancelamento de pedido pendente; "comprar novamente"; edição do perfil.
 
 **Feirante:** dashboard (produtos cadastrados, pedidos recebidos, faturamento, ticket médio, gráfico de vendas por dia em 7/14/30 dias com versão em tabela, pedidos por status, pedidos recentes, mais vendidos); CRUD de produtos com pré-visualização; gerenciamento de pedidos com abas por status, busca, detalhes do cliente e dos itens, avanço rápido do status, alteração manual e cancelamento; perfil da banca.
 

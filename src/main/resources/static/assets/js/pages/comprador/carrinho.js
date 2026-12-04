@@ -1,5 +1,5 @@
 /* =========================================================
-   Comprador — Carrinho e finalização (simulada) do pedido.
+   Comprador — Carrinho e finalização do pedido.
    Ao finalizar: cria 1 Pedido + N Item_Pedido via PedidoService.
    ========================================================= */
 (function () {
