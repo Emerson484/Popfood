@@ -1,26 +1,18 @@
 /* =========================================================
    Configurações gerais do front-end.
-   Na integração com o back-end Java, ajuste API_BASE_URL e
-   troque USE_MOCK para false nos services.
+   Todos os dados vêm da API Java (Spring Boot), que grava
+   no PostgreSQL. No navegador ficam só a sessão e o carrinho.
    ========================================================= */
 window.APP_CONFIG = {
   APP_NAME: 'PopFood',
 
-  /** Futuro endereço da API Java (ex.: Spring Boot). Não utilizado no protótipo. */
+  /** Endereço da API Java (Spring Boot) */
   API_BASE_URL: 'http://localhost:8080/api',
 
-  /** true = dados fictícios salvos no localStorage do navegador */
-  USE_MOCK: true,
-
-  /** Latência simulada (ms) das "requisições" mockadas */
-  MOCK_DELAY: 180,
-
+  /** Chaves do localStorage: sessão do usuário e carrinho (antes de virar Pedido) */
   STORAGE: {
-    DB: 'popfood_db_v2',
     SESSION: 'popfood_sessao',
-    CART_PREFIX: 'popfood_carrinho_',
-    /** Prefixo das chaves antigas (Feira Digital), apagadas automaticamente */
-    LEGACY_PREFIX: 'feira_digital_'
+    CART_PREFIX: 'popfood_carrinho_'
   },
 
   /**
