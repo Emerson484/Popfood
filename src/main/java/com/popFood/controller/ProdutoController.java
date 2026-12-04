@@ -4,6 +4,7 @@ import com.popFood.model.Produto;
 import com.popFood.service.ProdutoService;
 import java.util.List;
 import java.util.Map;
+import com.popFood.dao.DAOException;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -24,13 +25,13 @@ public class ProdutoController {
     }
 
     @GetMapping
-    public ResponseEntity<List<Produto>> listarTodos() {
+    public ResponseEntity<List<Produto>> listarTodos() throws DAOException {
         List<Produto> lista = produtoService.listarTodos();
         return ResponseEntity.ok(lista);
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Produto> buscarPorId(@PathVariable("id") int id) {
+    public ResponseEntity<Produto> buscarPorId(@PathVariable("id") int id) throws DAOException {
         Produto produto = produtoService.buscarPorId(id);
         if (produto == null) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
@@ -39,7 +40,7 @@ public class ProdutoController {
     }
 
     @PostMapping
-    public ResponseEntity<Produto> criar(@RequestBody(required = false) Produto produto) {
+    public ResponseEntity<Produto> criar(@RequestBody(required = false) Produto produto) throws DAOException {
         if (produto == null) {
             return ResponseEntity.badRequest().build();
         }
@@ -51,7 +52,7 @@ public class ProdutoController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Produto> atualizar(@PathVariable("id") int id, @RequestBody(required = false) Produto produto) {
+    public ResponseEntity<Produto> atualizar(@PathVariable("id") int id, @RequestBody(required = false) Produto produto) throws DAOException {
         if (produto == null) {
             return ResponseEntity.badRequest().build();
         }
