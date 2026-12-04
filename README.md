@@ -145,7 +145,7 @@ O script completo está em [`src/main/resources/db/popFood.sql`](src/main/resour
 | `GET` | `/api/pedidos?cliente=` · `?feirante=` | Pedidos de um cliente ou recebidos por um feirante |
 | `GET` | `/api/pedidos/{id}` | Detalhes do pedido com itens |
 | `PATCH` | `/api/pedidos/{id}/status` | Avançar ou cancelar o pedido |
-| `GET` `POST` `PUT` `DELETE` | `/api/produtos` · `/api/produtos/{id}` | CRUD de produtos *(em finalização)* |
+| `GET` `POST` `PUT` `DELETE` | `/api/produtos` · `/api/produtos/{id}` | CRUD de produtos |
 
 Exemplo de erro de integridade tratado pela API:
 ```http
@@ -210,7 +210,7 @@ Cada parte foi desenvolvida numa branch própria e integrada por Pull Request, c
 - Organização do fluxo de Git da equipe (branches + Pull Requests) e revisão de cada PR antes do merge: compilação, conflitos e aderência ao padrão de camadas.
 - Integração do front-end ao projeto Spring Boot, com o JSON padronizado em `snake_case`.
 
-**Maicon**: front-end
+**Maicon** ([@maiconademariops](https://github.com/maiconademariops)): front-end
 - Todas as telas do sistema em HTML, CSS e JavaScript puro: loja, carrinho e pedidos do comprador, e painel, produtos e pedidos do feirante.
 - Camada de *services* em JavaScript preparada para a API, o que permitiu trocar os dados simulados pelas chamadas HTTP sem mexer nas telas.
 
@@ -225,7 +225,10 @@ Cada parte foi desenvolvida numa branch própria e integrada por Pull Request, c
 - Integração do cadastro e do login do site com a API.
 
 **Juan** ([@JuanPS999](https://github.com/JuanPS999)): produtos
-- CRUD de produtos e script de carga do catálogo inicial *(em finalização)*.
+- CRUD completo de produtos (DAO, Service e Controller), com validação de preço e bloqueio da exclusão de produtos que já foram vendidos.
+- Listagem de produtos com JOIN no feirante e totais de vendas, usada pela loja e pelo painel do feirante.
+- Script SQL de carga do catálogo inicial de produtos.
+- Integração das telas de produtos do site com a API.
 
 ---
 
