@@ -70,7 +70,7 @@ public class ProdutoController {
         try {
             boolean removido = produtoService.deletar(id);
             if (removido) {
-                return ResponseEntity.ok().build();
+                return ResponseEntity.noContent().build();
             }
             // Se deletar retornou false ou produto nao encontrado
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
