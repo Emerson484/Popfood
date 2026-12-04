@@ -121,8 +121,10 @@ public class ProdutoDAO implements GenericDAO<Produto, Integer> {
             String sqlFeirante = ", (SELECT f.nome FROM Feirante f WHERE f.cpf = p.cpf_feirante) AS feirante_nome ";
             // Subquery para totais de vendas
             String sqlVendas = ", ";
-            sqlVendas += "(SELECT SUM(i.quantidade) FROM Item_Pedido i WHERE i.id_produto = p.id_produto) AS quant_vendidos ";
-            sqlVendas += ", (SELECT SUM(i.quantidade * i.preco_unitario) FROM Item_Pedido i WHERE i.id_produto = p.id_produto) AS receita ";
+            sqlVendas += "(SELECT SUM(i.quantidade) FROM Item_Pedido i JOIN Pedido pe ON pe.id_pedido = i.id_pedido "
+                       + "WHERE i.id_produto = p.id_produto AND pe.status <> 'Cancelado') AS quant_vendidos ";
+            sqlVendas += ", (SELECT SUM(i.quantidade * i.preco_unitario) FROM Item_Pedido i JOIN Pedido pe ON pe.id_pedido = i.id_pedido "
+                       + "WHERE i.id_produto = p.id_produto AND pe.status <> 'Cancelado') AS receita ";
 
             String sql = sqlBase + sqlFeirante + sqlVendas +
                     "FROM Produto p " +

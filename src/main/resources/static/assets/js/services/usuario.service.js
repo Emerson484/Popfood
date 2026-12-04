@@ -3,7 +3,7 @@
 (function () {
   async function buscarOuNull(path) {
     try { return await Api.http('GET', path); }
-    catch (err) { if (err.code === 404) return null; throw err; }
+    catch (err) { if (err.code === 404 || err.code === 400) return null; throw err; }
   }
 
   function make(path) {
