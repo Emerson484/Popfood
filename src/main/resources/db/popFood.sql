@@ -56,3 +56,9 @@ CREATE TABLE Item_Pedido (
     CONSTRAINT fk_item_produto FOREIGN KEY (ID_Produto) 
         REFERENCES Produto(ID_Produto) ON DELETE RESTRICT
 );
+
+-- 6. Dados iniciais
+-- Feirante "PopFood": dono do catálogo inicial de produtos
+-- (Produto.CPF_Feirante é NOT NULL, então todo produto precisa de um feirante)
+INSERT INTO Feirante (CPF, Nome, Email, Telefone)
+VALUES ('000.000.000-00', 'PopFood', 'contato@popfood.com', NULL);
