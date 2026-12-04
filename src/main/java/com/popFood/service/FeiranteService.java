@@ -1,43 +1,56 @@
 package com.popFood.service;
 
 import com.popFood.dao.FeiranteDAO;
+import com.popFood.dao.DAOException;
 import com.popFood.model.Feirante;
 import java.util.List;
 
 public class FeiranteService {
+    private final FeiranteDAO feiranteDAO;
 
-    private FeiranteDAO feiranteDAO;
+    public FeiranteService() { this(new FeiranteDAO()); }
+    public FeiranteService(FeiranteDAO feiranteDAO) { this.feiranteDAO = feiranteDAO; }
 
-    public FeiranteService() {
-        this.feiranteDAO = new FeiranteDAO();
+    public boolean inserir(Feirante entidade) throws DAOException {
+        validar(entidade);
+        if (feiranteDAO.buscarPorId(entidade.getCpf()) != null)
+            throw new CadastroConflitoException("Já existe uma conta com esse CPF.");
+        validarEmailDisponivel(entidade);
+        return feiranteDAO.inserir(entidade);
     }
 
-    public FeiranteService(FeiranteDAO feiranteDAO) {
-        this.feiranteDAO = feiranteDAO;
+    public List<Feirante> listarTodos() throws DAOException { return feiranteDAO.listarTodos(); }
+
+    public Feirante buscarPorCpf(String cpf) throws DAOException {
+        return feiranteDAO.buscarPorId(UsuarioValidacao.cpf(cpf));
     }
 
-    public boolean inserir(Feirante feirante) {
-        // TODO: Implementar regras de negócio
-        return false;
+    public Feirante buscarPorEmail(String email) throws DAOException {
+        return feiranteDAO.buscarPorEmail(UsuarioValidacao.email(email));
     }
 
-    public List<Feirante> listarTodos() {
-        // TODO: Implementar regras de negócio
-        return null;
+    public boolean atualizar(Feirante entidade) throws DAOException {
+        validar(entidade);
+        if (feiranteDAO.buscarPorId(entidade.getCpf()) == null) return false;
+        validarEmailDisponivel(entidade);
+        return feiranteDAO.atualizar(entidade);
     }
 
-    public Feirante buscarPorCpf(String cpf) {
-        // TODO: Implementar regras de negócio
-        return null;
+    public boolean deletar(String cpf) throws DAOException {
+        return feiranteDAO.deletar(UsuarioValidacao.cpf(cpf));
     }
 
-    public boolean atualizar(Feirante feirante) {
-        // TODO: Implementar regras de negócio
-        return false;
+    private void validar(Feirante entidade) {
+        if (entidade == null) throw new IllegalArgumentException("Informe os dados do cadastro.");
+        entidade.setCpf(UsuarioValidacao.cpf(entidade.getCpf()));
+        entidade.setNome(UsuarioValidacao.nome(entidade.getNome()));
+        entidade.setEmail(UsuarioValidacao.email(entidade.getEmail()));
+        entidade.setTelefone(UsuarioValidacao.telefone(entidade.getTelefone()));
     }
 
-    public boolean deletar(String cpf) {
-        // TODO: Implementar regras de negócio
-        return false;
+    private void validarEmailDisponivel(Feirante entidade) throws DAOException {
+        Feirante existente = feiranteDAO.buscarPorEmail(entidade.getEmail());
+        if (existente != null && !existente.getCpf().equals(entidade.getCpf()))
+            throw new CadastroConflitoException("Este e-mail já está cadastrado.");
     }
 }
