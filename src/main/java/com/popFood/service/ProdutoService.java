@@ -5,6 +5,7 @@ import com.popFood.dao.ProdutoDAO;
 import com.popFood.model.Produto;
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Map;
 
 public class ProdutoService {
 
@@ -48,6 +49,22 @@ public class ProdutoService {
             throw e;
         } catch (Exception e) {
             throw new DAOException("Erro ao listar produtos: " + e.getMessage(), e);
+        }
+    }
+
+    /**
+     * Lista produtos com filtro opcional por CPF do feirante.
+     * Retorna o nome do feirante, totais de vendidos e receita via aggregation.
+     * Produtos sem vendas aparecem com totais zero (ou null), mantendo-se na lista.
+     * @param cpfFeirante CPF do feirante para filtro opcional (null ou vazio = todos)
+     */
+    public List<Map<String, Object>> listarComFiltroFeirante(String cpfFeirante) throws DAOException {
+        try {
+            return produtoDAO.listarComFiltroFeirante(cpfFeirante);
+        } catch (DAOException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new DAOException("Erro ao listar produtos com filtro de feirante: " + e.getMessage(), e);
         }
     }
 

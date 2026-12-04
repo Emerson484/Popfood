@@ -10,6 +10,8 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 public class ProdutoDAO implements GenericDAO<Produto, Integer> {
 
@@ -40,8 +42,6 @@ public class ProdutoDAO implements GenericDAO<Produto, Integer> {
                 return true;
             }
             return false;
-        } catch (DAOException e) {
-            throw e;
         } catch (SQLException e) {
             throw new DAOException("Erro ao inserir produto: " + e.getMessage(), e);
         }
@@ -107,6 +107,59 @@ public class ProdutoDAO implements GenericDAO<Produto, Integer> {
     }
 
     /**
+     * Lista produtos com filtro opcional por CPF do feirante,
+     * incluindo nome do feirante e totais de vendidos/receita via aggregation.
+     * Usa subqueries para evitar multiplicação de linhas por JOIN.
+     * Produtos sem vendas aparecem com totais zerados.
+     */
+    public List<Map<String, Object>> listarComFiltroFeirante(String cpfFeirante) throws DAOException {
+        List<Map<String, Object>> resultado = new ArrayList<>();
+        try (Connection conn = ConexaoDB.getConnection()) {
+            // Base do produto
+            String sqlBase = "SELECT p.id_produto, p.nome, p.preco, p.cpf_feirante ";
+            // Subquery para nome do feirante
+            String sqlFeirante = ", (SELECT f.nome FROM Feirante f WHERE f.cpf = p.cpf_feirante) AS feirante_nome ";
+            // Subquery para totais de vendas
+            String sqlVendas = ", ";
+            sqlVendas += "(SELECT SUM(i.quantidade) FROM Item_Pedido i WHERE i.id_produto = p.id_produto) AS quant_vendidos ";
+            sqlVendas += ", (SELECT SUM(i.quantidade * i.preco_unitario) FROM Item_Pedido i WHERE i.id_produto = p.id_produto) AS receita ";
+
+            String sql = sqlBase + sqlFeirante + sqlVendas +
+                    "FROM Produto p " +
+                    (cpfFeirante != null && !cpfFeirante.isEmpty() ?
+                            "WHERE p.cpf_feirante = ? " : "") +
+                    "ORDER BY p.nome";
+
+            try (PreparedStatement ps = conn.prepareStatement(sql)) {
+                int idx = 1;
+                if (cpfFeirante != null && !cpfFeirante.isEmpty()) {
+                    ps.setString(idx, cpfFeirante);
+                    idx++;
+                }
+                try (ResultSet rs = ps.executeQuery()) {
+                    while (rs.next()) {
+                        Map<String, Object> mapa = new LinkedHashMap<>();
+                        mapa.put("id_produto", rs.getInt("id_produto"));
+                        mapa.put("nome", rs.getString("nome"));
+                        mapa.put("preco", rs.getBigDecimal("preco"));
+                        mapa.put("cpf_feirante", rs.getString("cpf_feirante"));
+                        mapa.put("feirante_nome", rs.getString("feirante_nome"));
+                        // Vendidos pode ser null se não houver vendas
+                        Object vendidos = rs.getObject("quant_vendidos");
+                        mapa.put("vendidos", vendidos != null ? vendidos : 0);
+                        Object receita = rs.getObject("receita");
+                        mapa.put("receita", receita != null ? receita : BigDecimal.ZERO);
+                        resultado.add(mapa);
+                    }
+                }
+            }
+        } catch (SQLException e) {
+            throw new DAOException("Erro ao listar produtos com filtro de feirante: " + e.getMessage(), e);
+        }
+        return resultado;
+    }
+
+    /**
      * Verifica se o produto possui registros em Item_Pedido.
      * Retorna true se houver vendas (impede exclusão).
      */
@@ -133,7 +186,7 @@ public class ProdutoDAO implements GenericDAO<Produto, Integer> {
      * A constraint ON DELETE RESTRICT da FK impedirá a exclusão se houver
      * registros dependentes na tabela Item_Pedido.
      * Em caso de violação de constraint foreign key (SQLState 23503),
-     * lançará DAOException com mensagem amigável.
+     * lançará DAOException com mensagem amigável para produto associado a vendas.
      */
     @Override
     public boolean deletar(Integer id) throws DAOException {
@@ -148,37 +201,23 @@ public class ProdutoDAO implements GenericDAO<Produto, Integer> {
              PreparedStatement ps = conn.prepareStatement(DELETE)) {
             ps.setInt(1, id);
             int linhas = ps.executeUpdate();
+            return linhas > 0;
 
-            if (linhas > 0) {
-                return true;
+        } catch (SQLException e) {
+            // A constraint foreign key tem SQLState 23503 (foreign key violation)
+            if ("23503".equals(e.getSQLState())) {
+                throw new DAOException(
+                    "Não é possível excluir este produto. " +
+                    "A constraint do banco de dados (ON DELETE RESTRICT) impede a exclusão " +
+                    "pois este produto possui itens em pedidos (histórico de vendas). " +
+                    "Remova os pedidos associados antes de tentar excluir novamente.",
+                    e
+                );
             }
 
-            // Se o DELETE não afetou linhas (constraint RESTRICT bloqueou),
-            // capturar o SQLException para verificar o SQLState
-            try {
-                throw new DAOException("Erro ao executar exclusão do produto.", new SQLException());
-            } catch (SQLException sqle) {
-                // A constraint foreign key tem SQLState 23503 (foreign key violation)
-                if ("23503".equals(sqle.getSQLState())) {
-                    throw new DAOException(
-                        "Não é possível excluir este produto. " +
-                        "A constraint do banco de dados (ON DELETE RESTRICT) impede a exclusão " +
-                        "pois este produto possui itens em pedidos (histórico de vendas). " +
-                        "Remova os pedidos associados antes de tentar excluir novamente.",
-                        sqle
-                    );
-                }
-
-                // Outras violações de FK recebem tratamento genérico
-                throw new DAOException("Erro de integridade referencial ao excluir produto. " +
-                    "Verifique se não existem dependências. Detalhe: " + sqle.getMessage(), sqle);
-            }
-            return false;
-
-        } catch (DAOException e) {
-            throw e;
-        } catch (Exception e) {
-            throw new DAOException("Erro inesperado ao excluir produto.", e);
+            // Outras violações de FK recebem tratamento genérico
+            throw new DAOException("Erro de integridade referencial ao excluir produto. " +
+                "Verifique se não existem dependências. Detalhe: " + e.getMessage(), e);
         }
     }
 }

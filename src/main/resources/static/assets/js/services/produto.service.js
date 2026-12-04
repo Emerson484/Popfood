@@ -66,16 +66,11 @@
       return Api.http('DELETE', '/produtos/' + Number(id));
     },
 
-    /** Verifica se o produto aparece em algum Item_Pedido.
- *  Como a constraint ON DELETE RESTRICT do banco de dados trata isso diretamente
- *  (bloqueia a exclusão se houver vendas), esta função não realiza chamada HTTP
- *  para endpoint inexistente. Retorna false pela omissão da consulta.
- *  O bloqueio real ocorre no momento do DELETE via constraint do banco. */
+    /** Verifica se o produto possui historico de vendas por chamada API.
+ *  Retorna uma promise que resolve com true (possui vendas) ou false (não possui).
+ *  Utiliza o endpoint GET /api/produtos/{id}/vendas criado no controller. */
     possuiVendas(id) {
-      // Endpoint /produtos/{id}/vendas não disponível.
-      // A restrição FK ON DELETE RESTRICT do banco impede a exclusão.
-      // Esta função mantém a assinatura esperada mas não realiza consulta.
-      return false;
+      return Api.http('GET', '/produtos/' + Number(id) + '/vendas');
     }
   };
 

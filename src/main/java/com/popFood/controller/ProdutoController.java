@@ -3,6 +3,7 @@ package com.popFood.controller;
 import com.popFood.model.Produto;
 import com.popFood.service.ProdutoService;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -79,21 +80,25 @@ public class ProdutoController {
                 mensagemUsuario = e.getMessage();
             }
             return ResponseEntity.status(HttpStatus.CONFLICT)
-                    .body(new java.util.LinkedHashMap<String, String>() {{
-                        put("message", mensagemUsuario);
-                    }});
+                    .body(Map.of("message", mensagemUsuario));
         } catch (IllegalArgumentException e) {
             // Dados invalidos (nome vazio, preco invalido, etc.)
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                    .body(new java.util.LinkedHashMap<String, String>() {{
-                        put("message", e.getMessage());
-                    }});
+                    .body(Map.of("message", e.getMessage()));
         } catch (Exception e) {
             // Erro inesperado - nao expor detalhes internos do banco
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(new java.util.LinkedHashMap<String, String>() {{
-                        put("message", "Ocorreu um problema ao processar a exclusão do produto.");
-                    }});
+                    .body(Map.of("message", "Ocorreu um problema ao processar a exclusão do produto."));
+        }
+    }
+
+    @GetMapping("/{id}/vendas")
+    public ResponseEntity<Boolean> verificarVendas(@PathVariable("id") int id) {
+        try {
+            boolean temVendas = produtoService.possuiVendas(id);
+            return ResponseEntity.ok(temVendas);
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
     }
 }
