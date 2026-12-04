@@ -1,5 +1,6 @@
 package com.popFood.model;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
 import java.math.BigDecimal;
 
 public class Produto {
@@ -9,6 +10,8 @@ public class Produto {
     private BigDecimal preco;
     private String cpfFeirante;
 
+    // Jackson 3 escolheria o construtor de 4 argumentos e falharia sem id_produto (Erro 400).
+    @JsonCreator
     public Produto() {
     }
 
