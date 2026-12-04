@@ -45,13 +45,33 @@
 
   const ProdutoService = {
     /** filtros: { busca, cpf_feirante, ordem: 'relevancia'|'menor'|'maior'|'az' } */
-    listar(filtros) {
+    async listar(filtros) {
       filtros = filtros || {};
-      return Api.http('GET', '/produtos?busca=' + (filtros.busca || '') + '&feirante=' + (filtros.cpf_feirante || ''));
+      // O filtro por feirante é feito no banco; busca e ordenação, aqui no navegador
+      const query = filtros.cpf_feirante ? '?feirante=' + encodeURIComponent(filtros.cpf_feirante) : '';
+      let lista = await Api.http('GET', '/produtos' + query);
+      lista.forEach((p) => {
+        p.preco = Number(p.preco);
+        p.vendidos = Api.round3(p.vendidos);
+        p.receita = Api.round2(p.receita);
+        if (!p.feirante_nome) p.feirante_nome = APP_CONFIG.APP_NAME;
+      });
+      if (filtros.busca) {
+        const q = Utils.norm(filtros.busca);
+        lista = lista.filter((p) => Utils.norm(p.nome + ' ' + p.feirante_nome).includes(q));
+      }
+      const ordem = filtros.ordem || 'relevancia';
+      if (ordem === 'menor') lista.sort((a, b) => a.preco - b.preco);
+      else if (ordem === 'maior') lista.sort((a, b) => b.preco - a.preco);
+      else if (ordem === 'az') lista.sort((a, b) => a.nome.localeCompare(b.nome));
+      else if (ordem === 'recentes') lista.sort((a, b) => b.id_produto - a.id_produto);
+      else lista.sort((a, b) => b.vendidos - a.vendidos || a.nome.localeCompare(b.nome));
+      return lista;
     },
 
-    buscar(id) {
-      return Api.http('GET', '/produtos/' + id);
+    async buscar(id) {
+      try { return await Api.http('GET', '/produtos/' + id); }
+      catch (err) { if (err.code === 404) return null; throw err; }
     },
 
     criar(dados) {

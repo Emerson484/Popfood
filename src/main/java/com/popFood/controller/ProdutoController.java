@@ -25,9 +25,9 @@ public class ProdutoController {
     }
 
     @GetMapping
-    public ResponseEntity<List<Produto>> listarTodos() throws DAOException {
-        List<Produto> lista = produtoService.listarTodos();
-        return ResponseEntity.ok(lista);
+    public ResponseEntity<List<Map<String, Object>>> listarTodos(
+            @RequestParam(value = "feirante", required = false) String feirante) throws DAOException {
+        return ResponseEntity.ok(produtoService.listarComFiltroFeirante(feirante));
     }
 
     @GetMapping("/{id}")
