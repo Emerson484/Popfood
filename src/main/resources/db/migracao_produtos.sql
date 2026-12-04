@@ -414,7 +414,10 @@ WHERE NOT EXISTS (
 );
 -- Cebola (kg) - do catálogo inicial
 
-RAISE NOTICE 'Migracao concluida. PopFood e proprietario dos 31 produtos iniciais.';
+DO $$
+BEGIN
+    RAISE NOTICE 'Migracao concluida. PopFood e proprietario dos 31 produtos iniciais.';
+END $$;
 
 -- =====================================================================================
 -- FIM DA MIGRACAO
