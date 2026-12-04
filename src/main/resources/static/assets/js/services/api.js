@@ -24,7 +24,9 @@
         try { msg = (await res.json()).message || msg; } catch (e) { /* sem corpo */ }
         throw new ApiError(msg, res.status);
       }
-      return res.status === 204 ? null : res.json();
+      // Respostas sem corpo (204, ou 200 vazio) viram null
+      const texto = await res.text();
+      return texto ? JSON.parse(texto) : null;
     },
 
     round2(v) { return Math.round(Number(v) * 100) / 100; },
