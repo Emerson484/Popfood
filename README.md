@@ -94,12 +94,14 @@ erDiagram
         varchar nome
         varchar email UK
         varchar telefone
+        varchar senha_hash
     }
     FEIRANTE {
         varchar cpf PK
         varchar nome
         varchar email UK
         varchar telefone
+        varchar senha_hash
     }
     PRODUTO {
         serial id_produto PK
@@ -136,7 +138,7 @@ O script completo está em [`src/main/resources/db/popFood.sql`](src/main/resour
 
 | Método | Rota | Descrição |
 |---|---|---|
-| `POST` | `/api/auth/login` | Entrar como comprador ou feirante |
+| `POST` | `/api/auth/login` | Entrar como comprador ou feirante com verificação BCrypt |
 | `GET` `POST` | `/api/clientes` | Listar (ou buscar por `?email=`) / cadastrar cliente |
 | `GET` `PUT` `DELETE` | `/api/clientes/{cpf}` | Consultar / atualizar / excluir cliente |
 | `GET` `POST` | `/api/feirantes` | Listar (ou buscar por `?email=`) / cadastrar feirante |
@@ -165,6 +167,8 @@ HTTP/1.1 409 Conflict
    psql -U postgres -c "CREATE DATABASE popfood;"
    psql -U postgres -d popfood -f src/main/resources/db/popFood.sql
    ```
+   Para um banco `popfood` já existente, execute apenas `src/main/resources/db/migracao_senhas.sql` para adicionar as colunas de senha. Contas anteriores e o feirante de catálogo ficam sem login até que tenham credenciais definidas. Novos cadastros exigem senha com pelo menos 4 caracteres (limite técnico do BCrypt: 72 bytes UTF-8). O hash nunca é devolvido pela API.
+
 2. **Informe as credenciais** do seu PostgreSQL por variável de ambiente:
    ```powershell
    $env:DB_USER = "postgres"
@@ -234,7 +238,7 @@ Cada parte foi desenvolvida numa branch própria e integrada por Pull Request, c
 
 ## 🧭 Próximos passos
 
-- Autenticação real (senha com hash e token JWT). Hoje o login é demonstrativo, porque o modelo de dados ainda não guarda senha.
+- Autorização dos endpoints com sessão de servidor ou token JWT, controle de permissões, limitação de tentativas e recuperação de senha. O login já verifica hash BCrypt, mas os endpoints ainda não são protegidos.
 - Pool de conexões (HikariCP) no lugar de abrir uma conexão por operação.
 - Testes automatizados dos DAOs e da API (JUnit + banco de teste).
 - Paginação e filtros feitos no SQL para listas grandes.

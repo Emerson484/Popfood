@@ -1,6 +1,7 @@
 package com.popFood.controller;
 
 import com.popFood.dao.DAOException;
+import com.popFood.dto.CadastroUsuarioRequest;
 import com.popFood.model.Feirante;
 import com.popFood.service.FeiranteService;
 import org.springframework.http.HttpStatus;
@@ -16,8 +17,10 @@ public class FeiranteController {
     public FeiranteController(FeiranteService feiranteService) { this.feiranteService = feiranteService; }
 
     @PostMapping
-    public ResponseEntity<?> salvar(@RequestBody Feirante entidade) throws DAOException {
-        if (!feiranteService.inserir(entidade))
+    public ResponseEntity<?> salvar(@RequestBody CadastroUsuarioRequest request) throws DAOException {
+        if (request == null) throw new IllegalArgumentException("Informe os dados do cadastro.");
+        Feirante entidade = new Feirante(request.cpf(), request.nome(), request.email(), request.telefone());
+        if (!feiranteService.inserir(entidade, request.senha()))
             return UsuarioApiErros.erro(HttpStatus.INTERNAL_SERVER_ERROR, "Cadastro não realizado.");
         return ResponseEntity.status(HttpStatus.CREATED).body(entidade);
     }

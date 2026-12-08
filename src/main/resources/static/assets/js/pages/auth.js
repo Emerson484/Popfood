@@ -152,6 +152,9 @@
     e.preventDefault();
     const form = e.target;
     const d = Utils.formData(form);
+    // Senhas não devem ser normalizadas ou perder espaços pelo trim do formulário.
+    d.senha = form.elements.senha.value;
+    d.confirmar = form.elements.confirmar.value;
     Utils.clearErrors(form);
     qs('#signup-alert').classList.remove('show');
 
@@ -161,7 +164,8 @@
     if (!Utils.isValidCPF(d.cpf)) erros.cpf = 'Hmm, esse CPF não parece certo. Confere os números?';
     if (d.telefone && Utils.onlyDigits(d.telefone).length < 10) erros.telefone = 'Parece que falta algum número no telefone.';
     if (!Utils.isEmail(d.email)) erros.email = 'Esse e-mail não parece certo. Dá uma conferida?';
-    if (!d.senha || d.senha.length < 4) erros.senha = 'Use pelo menos 4 caracteres.';
+    if (!d.senha || !d.senha.trim() || d.senha.length < 4) erros.senha = 'Use pelo menos 4 caracteres.';
+    else if (new TextEncoder().encode(d.senha).length > 72) erros.senha = 'A senha é muito longa. Escolha uma senha menor.';
     if (d.senha !== d.confirmar) erros.confirmar = 'As senhas ficaram diferentes.';
     Object.keys(erros).forEach((k) => Utils.setFieldError(form.elements[k], erros[k]));
     if (Object.keys(erros).length) { form.querySelector('.has-error input').focus(); return; }

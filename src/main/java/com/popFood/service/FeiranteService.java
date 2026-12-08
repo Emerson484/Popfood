@@ -11,12 +11,17 @@ public class FeiranteService {
     public FeiranteService() { this(new FeiranteDAO()); }
     public FeiranteService(FeiranteDAO feiranteDAO) { this.feiranteDAO = feiranteDAO; }
 
-    public boolean inserir(Feirante entidade) throws DAOException {
+    public boolean inserir(Feirante entidade, String senha) throws DAOException {
         validar(entidade);
         if (feiranteDAO.buscarPorId(entidade.getCpf()) != null)
             throw new CadastroConflitoException("Já existe uma conta com esse CPF.");
         validarEmailDisponivel(entidade);
-        return feiranteDAO.inserir(entidade);
+        entidade.setSenhaHash(SenhaService.gerarHash(senha));
+        try {
+            return feiranteDAO.inserir(entidade);
+        } finally {
+            entidade.setSenhaHash(null);
+        }
     }
 
     public List<Feirante> listarTodos() throws DAOException { return feiranteDAO.listarTodos(); }
@@ -27,6 +32,13 @@ public class FeiranteService {
 
     public Feirante buscarPorEmail(String email) throws DAOException {
         return feiranteDAO.buscarPorEmail(UsuarioValidacao.email(email));
+    }
+
+    public Feirante autenticar(String email, String senha) throws DAOException {
+        Feirante entidade = feiranteDAO.buscarParaLogin(UsuarioValidacao.email(email));
+        String hash = entidade == null ? null : entidade.getSenhaHash();
+        if (entidade != null) entidade.setSenhaHash(null);
+        return SenhaService.confere(senha, hash) ? entidade : null;
     }
 
     public boolean atualizar(Feirante entidade) throws DAOException {
