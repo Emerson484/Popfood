@@ -1,11 +1,15 @@
 package com.popFood.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 public class Feirante {
 
     private String cpf;
     private String nome;
     private String email;
     private String telefone;
+    @JsonIgnore
+    private String senhaHash;
 
     public Feirante() {
     }
@@ -40,6 +44,12 @@ public class Feirante {
     public void setEmail(String email) {
         this.email = email;
     }
+
+    @JsonIgnore
+    public String getSenhaHash() { return senhaHash; }
+
+    @JsonIgnore
+    public void setSenhaHash(String senhaHash) { this.senhaHash = senhaHash; }
 
     public String getTelefone() {
         return telefone;

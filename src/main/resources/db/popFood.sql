@@ -4,7 +4,8 @@ CREATE TABLE Cliente (
     CPF VARCHAR(14) PRIMARY KEY,
     Nome VARCHAR(100) NOT NULL,
     Email VARCHAR(100) UNIQUE NOT NULL,
-    Telefone VARCHAR(20)
+    Telefone VARCHAR(20),
+    Senha_Hash VARCHAR(60) -- NULL para contas antigas ou catálogo sem acesso
 );
 
 -- 2. Tabela Feirante
@@ -13,7 +14,8 @@ CREATE TABLE Feirante (
     CPF VARCHAR(14) PRIMARY KEY,
     Nome VARCHAR(100) NOT NULL,
     Email VARCHAR(100) UNIQUE NOT NULL,
-    Telefone VARCHAR(20)
+    Telefone VARCHAR(20),
+    Senha_Hash VARCHAR(60) -- NULL para contas antigas ou catálogo sem acesso
 );
 
 -- 3. Tabela Produto 

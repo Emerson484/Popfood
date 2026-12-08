@@ -20,7 +20,7 @@ O site é servido pelo próprio back-end. Siga as instruções do [README princi
 O banco começa com o **catálogo de produtos** cadastrado pelos scripts de `src/main/resources/db/`. Esses produtos pertencem ao feirante **PopFood**, criado pelo próprio script.
 
 Para usar, **crie uma conta** (comprador ou feirante) na tela inicial. O CPF precisa ser válido. Para testes, use por exemplo `111.444.777-35`.
-Como o banco **não tem coluna de senha**, o login é demonstrativo: qualquer senha com **4 ou mais caracteres** é aceita.
+O login consulta o hash BCrypt no banco e exige a senha correta. A sessão do navegador ainda não protege os endpoints no servidor.
 
 ### Roteiro sugerido para a apresentação
 1. Crie uma conta de **Comprador**. Pesquise e abra os detalhes de um produto.
@@ -98,10 +98,10 @@ Um pedido pode ter produtos de **feirantes diferentes**. Cada feirante vê os pe
 - `ON DELETE RESTRICT`: um produto que já aparece em `Item_Pedido` **não pode ser excluído**.
 - `preco_unitario` guarda o preço do produto **no momento da compra**, e `valor_total` = Σ quantidade × preco_unitario, calculado no servidor.
 
-**Nenhuma entidade ou coluna nova foi criada.** Para isso, foram adotadas três convenções apenas visuais:
+**Produtos e pedidos preservam a modelagem original.** A autenticação acrescenta `senha_hash` a Cliente e Feirante. As convenções são:
 1. **Unidade de venda** (kg, un, maço...): fica dentro do próprio `nome`, entre parênteses. Exemplo: `"Tomate Italiano (kg)"`. O formulário do feirante tem um seletor de unidade que monta esse nome. Produtos vendidos por kg aceitam quantidades fracionadas (0,5 kg), aproveitando o `DECIMAL(10,3)`.
 2. **Imagem do produto**: é **derivada do nome** (`core/visuals.js`) e não é salva. Se o grupo quiser fotos reais no futuro, basta trocar a função `Visuals.html()`.
-3. **Senha**: aparece no login e no cadastro, mas **não é armazenada**, porque o banco não tem esse campo. Pelo mesmo motivo, o **"Esqueci minha senha"** informa que a recuperação está indisponível.
+3. **Senha**: é enviada ao backend, que guarda apenas o hash BCrypt no banco. O cadastro exige pelo menos 4 caracteres (limite técnico do BCrypt: 72 bytes UTF-8). A recuperação de senha ainda está indisponível.
 
 **Status do pedido** (`Pedido.Status`, VARCHAR(30)) seguem este fluxo:
 `Pendente → Confirmado → Em preparo → Pronto para retirada → Entregue` (ou `Cancelado`).
@@ -133,7 +133,7 @@ Quando a API recusa uma operação (por exemplo, e-mail repetido ou produto com 
 
 ## ✅ Funcionalidades
 
-**Acesso:** escolha de perfil, login demonstrativo para cada tipo de usuário, cadastro de comprador e de feirante (com validação de CPF, e-mail e senha), redirecionamento para o ambiente certo e proteção das páginas por perfil.
+**Acesso:** escolha de perfil, login com verificação BCrypt para cada tipo de usuário, cadastro de comprador e de feirante (com validação de CPF, e-mail e senha), redirecionamento para o ambiente certo e proteção das páginas por perfil.
 
 **Comprador:** página inicial com destaque, feirantes e catálogo; busca (no topo e no catálogo); filtro por feirante; ordenação; cards com imagem, nome, preço e feirante; modal de detalhes; carrinho agrupado por feirante (adicionar, remover, alterar quantidade, esvaziar); finalização do pedido; histórico de pedidos com filtros; linha do tempo do status; cancelamento de pedido pendente; "comprar novamente"; edição do perfil.
 

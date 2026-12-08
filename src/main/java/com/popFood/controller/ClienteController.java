@@ -1,6 +1,7 @@
 package com.popFood.controller;
 
 import com.popFood.dao.DAOException;
+import com.popFood.dto.CadastroUsuarioRequest;
 import com.popFood.model.Cliente;
 import com.popFood.service.ClienteService;
 import org.springframework.http.HttpStatus;
@@ -16,8 +17,10 @@ public class ClienteController {
     public ClienteController(ClienteService clienteService) { this.clienteService = clienteService; }
 
     @PostMapping
-    public ResponseEntity<?> salvar(@RequestBody Cliente entidade) throws DAOException {
-        if (!clienteService.inserir(entidade))
+    public ResponseEntity<?> salvar(@RequestBody CadastroUsuarioRequest request) throws DAOException {
+        if (request == null) throw new IllegalArgumentException("Informe os dados do cadastro.");
+        Cliente entidade = new Cliente(request.cpf(), request.nome(), request.email(), request.telefone());
+        if (!clienteService.inserir(entidade, request.senha()))
             return UsuarioApiErros.erro(HttpStatus.INTERNAL_SERVER_ERROR, "Cadastro não realizado.");
         return ResponseEntity.status(HttpStatus.CREATED).body(entidade);
     }

@@ -11,12 +11,17 @@ public class ClienteService {
     public ClienteService() { this(new ClienteDAO()); }
     public ClienteService(ClienteDAO clienteDAO) { this.clienteDAO = clienteDAO; }
 
-    public boolean inserir(Cliente entidade) throws DAOException {
+    public boolean inserir(Cliente entidade, String senha) throws DAOException {
         validar(entidade);
         if (clienteDAO.buscarPorId(entidade.getCpf()) != null)
             throw new CadastroConflitoException("Já existe uma conta com esse CPF.");
         validarEmailDisponivel(entidade);
-        return clienteDAO.inserir(entidade);
+        entidade.setSenhaHash(SenhaService.gerarHash(senha));
+        try {
+            return clienteDAO.inserir(entidade);
+        } finally {
+            entidade.setSenhaHash(null);
+        }
     }
 
     public List<Cliente> listarTodos() throws DAOException { return clienteDAO.listarTodos(); }
@@ -27,6 +32,13 @@ public class ClienteService {
 
     public Cliente buscarPorEmail(String email) throws DAOException {
         return clienteDAO.buscarPorEmail(UsuarioValidacao.email(email));
+    }
+
+    public Cliente autenticar(String email, String senha) throws DAOException {
+        Cliente entidade = clienteDAO.buscarParaLogin(UsuarioValidacao.email(email));
+        String hash = entidade == null ? null : entidade.getSenhaHash();
+        if (entidade != null) entidade.setSenhaHash(null);
+        return SenhaService.confere(senha, hash) ? entidade : null;
     }
 
     public boolean atualizar(Cliente entidade) throws DAOException {

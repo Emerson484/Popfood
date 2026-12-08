@@ -1,9 +1,6 @@
 /* =========================================================
-   AuthService — cadastro e consulta de login via API (login demonstrativo).
-   O banco de dados do projeto não possui coluna de senha;
-   por isso a senha é apenas validada quanto ao tamanho (mín. 4
-   caracteres) e NÃO é armazenada. O usuário é identificado
-   pelo e-mail (UNIQUE) na tabela Cliente ou Feirante.
+   AuthService — cadastro e login via API com senha verificada no backend.
+   A sessão local serve à navegação; não autoriza endpoints no servidor.
    ========================================================= */
 (function () {
   const KEY = APP_CONFIG.STORAGE.SESSION;
@@ -32,17 +29,20 @@
     /** Cadastra Cliente ou Feirante e já inicia a sessão */
     async cadastrar(tipo, dados) {
       if (!Object.hasOwn(TIPOS, tipo)) throw new ApiError('Tipo de usuário inválido.', 'TIPO');
-      if (!dados.senha || dados.senha.length < 4) throw new ApiError('A senha deve ter pelo menos 4 caracteres.', 'SENHA');
+      if (!dados.senha || !dados.senha.trim() || dados.senha.length < 4)
+        throw new ApiError('A senha deve ter pelo menos 4 caracteres.', 'SENHA');
+      if (new TextEncoder().encode(dados.senha).length > 72)
+        throw new ApiError('A senha é muito longa. Escolha uma senha menor.', 'SENHA');
       if (dados.senha !== dados.confirmar) throw new ApiError('As senhas não conferem.', 'CONFIRMAR');
       const service = tipo === 'feirante' ? FeiranteService : ClienteService;
-      const usuario = await service.criar({ cpf: dados.cpf, nome: dados.nome, email: dados.email, telefone: dados.telefone });
+      const usuario = await service.criar({ cpf: dados.cpf, nome: dados.nome, email: dados.email, telefone: dados.telefone, senha: dados.senha });
       return salvarSessao(tipo, usuario);
     },
 
-    /** Recuperação indisponível até o banco possuir autenticação real. */
+    /** Recuperação de senha ainda não implementada. */
     async recuperarSenha(tipo, email) {
       if (!Utils.isEmail(email)) throw new ApiError('Esse e-mail não parece certo. Dá uma conferida?', 'EMAIL');
-      throw new ApiError('Recuperação indisponível: o banco não armazena senhas.', 'SENHA');
+      throw new ApiError('Recuperação de senha ainda não implementada.', 'SENHA');
     },
 
     sessao() {

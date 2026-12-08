@@ -10,13 +10,14 @@ public class ClienteDAO implements GenericDAO<Cliente, String> {
 
     @Override
     public boolean inserir(Cliente entidade) throws DAOException {
-        String sql = "INSERT INTO Cliente (cpf, nome, email, telefone) VALUES (?, ?, ?, ?)";
+        String sql = "INSERT INTO Cliente (cpf, nome, email, telefone, senha_hash) VALUES (?, ?, ?, ?, ?)";
         try (Connection conn = ConexaoDB.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, entidade.getCpf());
             ps.setString(2, entidade.getNome());
             ps.setString(3, entidade.getEmail());
             ps.setString(4, entidade.getTelefone());
+            ps.setString(5, entidade.getSenhaHash());
             return ps.executeUpdate() > 0;
         } catch (SQLException ex) {
             throw new DAOException("Erro ao inserir cliente.", ex);
@@ -44,6 +45,23 @@ public class ClienteDAO implements GenericDAO<Cliente, String> {
 
     public Cliente buscarPorEmail(String email) throws DAOException {
         return buscar("SELECT cpf, nome, email, telefone FROM Cliente WHERE LOWER(email) = LOWER(?)", email);
+    }
+
+    // Somente o login consulta a credencial; as consultas de perfil não leem o hash.
+    public Cliente buscarParaLogin(String email) throws DAOException {
+        String sql = "SELECT cpf, nome, email, telefone, senha_hash FROM Cliente WHERE LOWER(email) = LOWER(?)";
+        try (Connection conn = ConexaoDB.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, email);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (!rs.next()) return null;
+                Cliente entidade = mapear(rs);
+                entidade.setSenhaHash(rs.getString("senha_hash"));
+                return entidade;
+            }
+        } catch (SQLException ex) {
+            throw new DAOException("Erro ao consultar credenciais.", ex);
+        }
     }
 
     private Cliente buscar(String sql, String valor) throws DAOException {
